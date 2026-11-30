@@ -17,7 +17,7 @@ tools. Which one should it call?
 Records from a site you can name go to a pre-built scraper:
 `search_scrapers`, then `get_scraper_details`, then `run_scraper`.
 
-Page content goes to `scrape_as_markdown`.
+Page content goes to `web_fetch`.
 
 Raw unlocked HTML through `scrape_as_html` is the last resort.
 
@@ -27,10 +27,10 @@ Raw unlocked HTML through `scrape_as_html` is the last resort.
 |---|---|---|
 | An Amazon listing, a LinkedIn profile, a TikTok post, any named site | `search_scrapers` → `get_scraper_details` → `run_scraper` | 1,200+ pre-built scrapers. Parsed fields, stable schema, no selector to break |
 | Many records from one dataset by criteria, LinkedIn only | `search_dataset` | Finds many records by filter, though `dataset_id` is a fixed 3 value enum, all LinkedIn, and anything else fails validation. `run_scraper` collects fresh records by URL |
-| The readable content of an arbitrary page | `scrape_as_markdown` | Unlocks the page and strips it to clean markdown |
+| The readable content of an arbitrary page | `web_fetch` | Unlocks the page and strips it to clean markdown |
 | Several arbitrary pages at once | `scrape_batch` | One call, results per URL |
 | What is on the web about X | `search_engine` | Google, Bing, or Yandex SERP, parsed JSON for Google |
-| Structured JSON out of a page with no ready scraper | `extract`, Local only | Scrapes to markdown, then asks the client's model for JSON. Remote has no `extract`, so use `scrape_as_markdown` there and parse the result yourself |
+| Structured JSON out of a page with no ready scraper | `extract`, Local only | Scrapes to markdown, then asks the client's model for JSON. Remote has no `extract`, so use `web_fetch` there and parse the result yourself |
 | A page that needs clicking, typing, or scrolling first | `scraping_browser_*` | Real remote browser with an ARIA snapshot |
 | The DOM itself, tags and attributes and all | `scrape_as_html` | Only when the markup is the thing you need |
 | What ChatGPT or Perplexity answers to a prompt | `chatgpt_ai_insights`, `perplexity_ai_insights` | For GEO and LLM visibility checks |
@@ -38,7 +38,7 @@ Raw unlocked HTML through `scrape_as_html` is the last resort.
 
 ## Why raw unlock is last
 
-`scrape_as_html` and `scrape_as_markdown` both fetch the page through Bright
+`scrape_as_html` and `web_fetch` both fetch the page through Bright
 Data's unblocking. They are excellent at getting a blocked page open and bad at handing
 you records. Reaching for them first on a known site means the agent pays to
 unlock the page, burns context on a wall of markup, then parses a layout the
@@ -54,7 +54,7 @@ service at `mcp.brightdata.com`) has 31 tools and Local (the self-hosted
 Local only.
 
 **Search and pages, 7.** `search_engine`, `search_engine_batch`,
-`scrape_as_markdown`, `scrape_batch`, `scrape_as_html`, `extract` (Local only),
+`web_fetch`, `scrape_batch`, `scrape_as_html`, `extract` (Local only),
 `session_stats`.
 
 **Pre-built scrapers, 6.** `search_scrapers`, `get_scraper_details`,
@@ -89,7 +89,7 @@ reuse the `dataset_id`.
 MCP sampling. Clients that do not implement sampling return an error from the
 client side (often JSON-RPC `Method not found`); `No active session available
 for sampling` appears only when no client session is registered. Prefer a pre-built scraper or
-`scrape_as_markdown` plus your own parsing when you do not control the client.
+`web_fetch` plus your own parsing when you do not control the client.
 On Remote that is not a preference but the only route, since the tool is not
 registered there at all.
 
