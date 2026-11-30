@@ -51,7 +51,7 @@ are in that skill's `references/auth.md`). Neither exists: hand off to
 
 Records from a site the agent can name go to a pre-built scraper:
 `search_scrapers` to find it, `get_scraper_details` to see its inputs, then
-`run_scraper`. Page content goes to `scrape_as_markdown`. Raw unlocked HTML through `scrape_as_html`
+`run_scraper`. Page content goes to `web_fetch`. Raw unlocked HTML through `scrape_as_html`
 is the last resort, not the opening move. This is the misroute that burns the
 most tokens and returns the worst data, so read the rule before writing prompts
 or tool descriptions.

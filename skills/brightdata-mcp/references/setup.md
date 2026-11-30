@@ -166,7 +166,7 @@ Two modes, the same on both variants:
    on top of `groups`.
 
 A `groups` value keeps the three base tools, because every group carries
-`search_engine`, `scrape_as_markdown` and `ask_brightdata_assistant`. A
+`search_engine`, `web_fetch` and `ask_brightdata_assistant`. A
 `tools` value with no `groups` does not, so `TOOLS="extract"` alone gives the
 model exactly one tool.
 
@@ -198,10 +198,10 @@ Local has no `PRO_MODE`. Every tool is already on by default.
 | `API_TOKEN` | none | Required. Server exits without it. |
 | `GROUPS` | none | Comma separated group ids. |
 | `TOOLS` | none | Comma separated tool names, added on top of groups. |
-| `WEB_UNLOCKER_ZONE` | `mcp_unlocker` | Web Unlocker zone for the page and search tools (`search_engine`, `search_engine_batch`, `scrape_as_markdown`, `scrape_batch`, `scrape_as_html`, `extract`). Point at your own zone to leave the free tier pool. |
+| `WEB_UNLOCKER_ZONE` | `mcp_unlocker` | Web Unlocker zone for the page and search tools (`search_engine`, `search_engine_batch`, `web_fetch`, `scrape_batch`, `scrape_as_html`, `extract`). Point at your own zone to leave the free tier pool. |
 | `BROWSER_ZONE` | `mcp_browser` | Scraping Browser zone. |
 | `RATE_LIMIT` | unlimited | Format `100/1h` or `50/30m`. Bad format throws at startup. |
-| `BASE_TIMEOUT` | no limit | Seconds. Covers search_engine, search_engine_batch, scrape_as_markdown, scrape_batch, list_dataset_fields and search_dataset. Not scrape_as_html, extract, the scraper tools or the browser tools. |
+| `BASE_TIMEOUT` | no limit | Seconds. Covers search_engine, search_engine_batch, web_fetch, scrape_batch, list_dataset_fields and search_dataset. Not scrape_as_html, extract, the scraper tools or the browser tools. |
 | `BASE_MAX_RETRIES` | `0` | Capped at 3. Retries only non 4xx failures. |
 
 `chatgpt_ai_insights` and `perplexity_ai_insights` poll for up to 600 seconds,
