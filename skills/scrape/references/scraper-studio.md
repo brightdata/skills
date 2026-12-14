@@ -6,11 +6,11 @@ Answers the question "gate 2 said build it, so what does the agent actually run"
 
 Studio builds a scraper from two things: a target URL and a plain-language description of the fields wanted. No selectors are written by hand. The scraper it produces is a stored template with a `collector_id`, and that id is what every later command takes.
 
-Studio's output is a dataset of fields, not an HTTP response. A user who wants the page itself - HTML, markdown or a screenshot - goes to `fetch`. (Studio functions can capture HTML or screenshots into a field, but that is a field in a dataset, not a page handed back.)
+Studio's output is a dataset of fields, not an HTTP response. A user who wants the page itself (HTML, markdown or a screenshot) goes to `fetch`.
 
 ## The four CLI commands
 
-These are the only `scraper` subcommands that exist. `bdata scraper --help` lists create, run, heal and approve.
+These are the only `scraper` subcommands that exist.
 
 ```
 brightdata scraper create <url> <description>          Build a scraper from a natural-language description using AI
@@ -19,11 +19,11 @@ brightdata scraper heal <collector_id> <prompt>        Fix an existing scraper i
 brightdata scraper approve <collector_id>              Approve (or --reject) a heal that is awaiting approval
 ```
 
-The description is capped at 500 characters by the API - the CLI does not check it before sending. A heal prompt is capped at 1000 and the CLI rejects an over-long one locally.
+The description is capped at 500 characters and a heal prompt at 1000.
 
 ## Create then run
 
-Creating and running are two separate steps. Create once, then run it from the CLI, the SDK (`client.scraperStudio.run(collectorId, {input})`, which also has `trigger`, `status` and `fetch`), or the REST endpoints below. The SDK has no create method, so an agent creates with the CLI. Creation also exists in the control panel.
+Creating and running are two separate steps. Create once, then run it from the CLI, the SDK (`client.scraperStudio.run(collectorId, {input})`, which also has `trigger`, `status` and `fetch`), or the REST endpoints below. The SDK has no create method, so an agent creates with the CLI.
 
 ```
 bdata scraper create https://news.ycombinator.com "Extract the top 30 stories: title, url, points, author, comment count." --name hn-top --pretty
@@ -32,23 +32,21 @@ bdata scraper run <collector_id> https://news.ycombinator.com --pretty
 
 ## The scraper is now an API
 
-The end product of a Studio build is a private API endpoint for that site. The `collector_id` is the address, so the user's own backend can call it with no CLI installed. All calls below were verified live. Every one needs `Authorization: Bearer $BRIGHTDATA_API_KEY` and base `https://api.brightdata.com`. The POSTs take a JSON body, the two GETs take none.
+The `collector_id` is the address, so the user's own backend can call the scraper with no CLI installed. Every call needs `Authorization: Bearer $BRIGHTDATA_API_KEY` and base `https://api.brightdata.com`. The POSTs take a JSON body, the two GETs take none.
 
 | Call | What comes back |
 |---|---|
-| `POST /dca/crawl?collector=<collector_id>&timeout=50s` body `{"url":"..."}` | The records in one response. Single URL, server cap 25 to 50 seconds. A 202 means the job outran the window. The 202 carries a `response_id`: poll `GET /dca/get_result?response_id=` with it. Do not re-trigger, because that starts a second run. |
-| `POST /dca/trigger_immediate?collector=<collector_id>` body `{"url":"..."}` | 202 with a `response_id`. One URL, async. |
-| `GET /dca/get_result?response_id=<response_id>` | 202 `{"pending":true}` while running, then 200 with the records. |
+| `POST /dca/crawl?collector=<collector_id>&timeout=50s` body `{"url":"..."}` | The records in one response. Single URL, timeout between 25s and 50s. A 202 means the job outran the window and carries a `response_id`: poll `GET /dca/get_result?response_id=` with it. Do not re-trigger, because that starts a second run. |
+| `POST /dca/trigger_immediate?collector=<collector_id>` body `{"url":"..."}` | A `response_id`. One URL, async. |
+| `GET /dca/get_result?response_id=<response_id>` | 202 while running, then 200 with the records. |
 | `POST /dca/trigger?collector=<collector_id>` body `[{"url":"..."}, ...]` | `{"collection_id":"j_...","start_eta":...}`. The batch door, one object per input. |
-| `GET /dca/dataset?id=<collection_id>&format=json` | 202 with a status object while running (the status word varies: `collecting`, `building`), then 200 with the records. Branch on the 202, not on the word. |
+| `GET /dca/dataset?id=<collection_id>` | 202 with a status object while running, then 200 with the records. Branch on the 202, not on the status word. |
 
-A deleted or unknown collector answers 404 "Collector not found" on the three collector-addressed POSTs. The two GETs are addressed by job id, so a bad collector never reaches them. Do not retry or guess an id - the account's scrapers are listed at brightdata.com/cp/scrapers.
-
-For code the user keeps, prefer the SDK over raw REST: `client.scraperStudio.run(collectorId, {input})` is one line where the REST loop above is a dozen.
+An unknown collector answers 404 "Collector not found" on the three POSTs. Do not retry or guess an id. The account's scrapers are listed at brightdata.com/cp/scrapers.
 
 ## Flags worth knowing
 
-Only flags the CLI actually prints are listed here. Run any subcommand with `--help` for the rest.
+Run any subcommand with `--help` for the rest.
 
 | Command | Flag | What it does |
 |---|---|---|
@@ -72,7 +70,7 @@ When a site changes, the scraper does not get rewritten by hand. It gets a promp
 bdata scraper heal <collector_id> "The comment_count field returns null. The selector moved into a span with a new class. Capture it again."
 ```
 
-The heal stops at `awaiting_approval` by default. Nothing changes until someone approves it, and approval sends the fix to a draft - it reaches production only when the template is saved, which is what `--auto-save` does.
+The heal stops at `awaiting_approval` by default. Nothing changes until someone approves it, and approval sends the fix to a draft. It reaches production only when the template is saved, which is what `--auto-save` does.
 
 | Situation | Command |
 |---|---|
@@ -82,9 +80,9 @@ The heal stops at `awaiting_approval` by default. Nothing changes until someone 
 
 ## The scheduler
 
-Studio has a built-in scheduler: hourly, daily, weekly, or custom. Of the scraping paths in this skill, it is the only one with one.
+Studio has a built-in scheduler: hourly, daily, weekly, or custom.
 
-The CLI has no schedule subcommand - the schedule is set on the scraper in the control panel, so say that rather than inventing a flag.
+The CLI has no schedule subcommand. The schedule is set on the scraper in the control panel, so say that rather than inventing a flag.
 
 ## Scraper patterns
 
@@ -98,23 +96,9 @@ The docs name five scraper types:
 | Search | A keyword, optionally a country | Discovery or Discovery + PDP shape |
 | Sitemap | A domain or a `sitemap.xml` URL | Full detail for every URL in the sitemap |
 
-A crawl ask (walk a site, collect every matching page) is the Sitemap type. `load_sitemap()` is the function that reads the sitemap.
-
 ## The browser work Studio does for you
 
-This is why gate 2 exists. Studio drives a real headless browser, so the user never writes Playwright. The functions reference names these:
-
-| Group | Functions |
-|---|---|
-| Waiting | `wait`, `wait_any`, `wait_visible`, `wait_hidden`, `wait_for_text`, `wait_network_idle`, `wait_page_idle` |
-| Clicking and pointing | `click`, `right_click`, `hover`, `mouse_to`, `bounding_box` |
-| Typing | `type`, `press_key`, `select` |
-| Scrolling and lazy content | `scroll_to`, `scroll_to_all`, `load_more` |
-| Obstacles | `solve_captcha`, `close_popup`, `freeze_page` |
-| Emulation | `emulate_device`, `emulate_geolocation`, `browser_size`, `font_exists` |
-| Capturing page content and network traffic | `tag_html`, `tag_screenshot`, `tag_response`, `tag_all_responses`, `tag_script`, `tag_window_field`, `tag_image`, `tag_video`, `tag_serp`, `capture_graphql` |
-
-Studio runs each stage on a Browser worker (a real headless browser) or a Code worker (plain HTTP requests, faster and cheaper). Browser-only functions such as `wait`, `click` and `scroll_to` need a Browser worker.
+Studio runs each stage on a Browser worker (a real headless browser) or a Code worker (plain HTTP requests, faster and cheaper). On a Browser worker it waits, clicks, types, scrolls, solves CAPTCHAs and captures network traffic, so the user never writes Playwright.
 
 ## After a run
 

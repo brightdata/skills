@@ -38,8 +38,7 @@ that `bdata login` writes (Linux `~/.config/brightdata-cli/`, macOS
 `%USERPROFILE%\AppData\Roaming\brightdata-cli\`). After login the variable is normally empty and
 the key is only in the file: that is a logged-in machine, not a missing key,
 so read it in code and never print it. To check that it exists, run
-`node scripts/check-auth.mjs` from the `agent-onboarding` skill (it never
-prints the key); never `cat`, `echo` or `jq` the file or the variable. To
+`bdata zones --json` (it never prints the key); never `cat`, `echo` or `jq` the file or the variable. To
 pass it into a config or URL, read it inside the program or command that writes
 the config, and keep it out of anything that prints (the shell-specific reads
 are in that skill's `references/auth.md`). Neither exists: hand off to

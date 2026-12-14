@@ -5,7 +5,7 @@ description: Bright Data's Python and Node.js SDKs for calling Web Scraper API, 
 
 # Bright Data SDKs
 
-Two published packages, one skill. The request is the same in both languages, so follow the language the repo already uses.
+Two published packages, one skill. Follow the language the repo already uses.
 
 | Language | Package | Registry | Install |
 |---|---|---|---|
@@ -14,24 +14,18 @@ Two published packages, one skill. The request is the same in both languages, so
 
 ## Which reference to open
 
-- A `pyproject.toml`, a `requirements.txt` or `.py` files are in the project: open `references/python.md`.
-- A `package.json` or `.js`, `.mjs` and `.ts` files are in the project: open `references/nodejs.md`.
+- A `pyproject.toml`, a `requirements.txt` or `.py` files are in the project: open [references/python.md](references/python.md).
+- A `package.json` or `.js`, `.mjs` and `.ts` files are in the project: open [references/nodejs.md](references/nodejs.md).
 - Both languages are present and neither clearly owns the job: ask which runtime will run it, then open that one file.
-
-## When the SDK is the right surface
-
-The user keeps the code. A cron job, a backend service, an ETL step, an enrichment pipeline: anything where the same call runs again and again from a file under version control. Reach for the SDK the moment a Bright Data call is going to live in a repo rather than in a terminal.
-
-Two neighbours own the other cases. A one-off check typed at a shell is `brightdata-cli`. An AI app that picks its tools at run time is `brightdata-mcp`.
 
 ## Auth
 
-Install, login and API key problems belong to `agent-onboarding`, which owns credential paths and what a refused call means. See its `references/auth.md`.
+Install, login and API key problems belong to `agent-onboarding`. See its `references/auth.md`.
 
-The one fact this skill needs: both SDKs read `BRIGHTDATA_API_TOKEN` first, accept `BRIGHTDATA_API_KEY` as an alternate, and fall back to the credentials the Bright Data CLI stored at login. Never write a key into source. Both reference files show the key coming from the environment. To check that a key exists, run `node scripts/check-auth.mjs` from the `agent-onboarding` skill; never `cat`, `echo` or `jq` the credentials file or the variable, because whatever a command prints lands in the conversation and its logs.
+The one fact this skill needs: both SDKs read `BRIGHTDATA_API_TOKEN` first, accept `BRIGHTDATA_API_KEY` as an alternate, and fall back to the credentials the Bright Data CLI stored at login. Never write a key into source. To check that a key works, run `bdata zones --json`; never print the credentials file or the variable.
 
 ## What both packages cover
 
-Page fetch, SERP search, per-platform scrapers, a crawler, dataset access, Browser API connect strings, and a Scraper Studio namespace. The shape differs by language: Python is async first and uses snake_case, Node.js uses camelCase and has to be closed, either with `close()` by hand or with `await using` on modern runtimes. Read the reference file rather than translating method names by hand.
+Page fetch, SERP search, per-platform scrapers, a crawler, dataset access, Browser API connect strings, and a Scraper Studio namespace. The shape differs by language: Python is async first and uses snake_case, Node.js uses camelCase and has to be closed.
 
 By default both SDKs create the zones `sdk_unlocker` and `sdk_serp` in the account when they are missing: Python when the client opens, Node on the first call that uses each zone. Tell the user before running code that will do that. Each reference file shows how to turn auto-creation off and use the account's own zones.

@@ -16,10 +16,6 @@ description: Runs Bright Data jobs from a terminal with the bdata CLI, the publi
 | An AI app that chooses its own tool at run time | `brightdata-mcp` |
 | First-time setup only: nothing installed yet, or login will not go through | `agent-onboarding` |
 
-Project setup the agent does for itself stays here. Only the first-time install and a login that will not go through bounce to `agent-onboarding`.
-
-Package `@brightdata/cli`.
-
 ## Before the first command
 
 Install and login belong to `agent-onboarding`. One free call proves the account works:
@@ -30,7 +26,7 @@ bdata zones --json
 
 ## When a command says a zone is not found
 
-The CLI uses zone names from its config, and it never checks them against the account. A `zone "<name>" not found` error means the config names a zone this account does not have: a leftover `default_zone_serp`, or an account made by agent registration, whose zones carry other names. The check and the fix are in [references/commands.md](references/commands.md#zone-resolution-and-the-stale-serp-zone).
+`scrape` and `search` take zone names from the CLI config and never check them against the account. A zone not found error means the config names a zone this account does not have. The check and the fix are in [references/commands.md](references/commands.md#zone-resolution-and-the-stale-serp-zone).
 
 ## Pick the command
 
@@ -43,12 +39,12 @@ The CLI uses zone names from its config, and it never checks them against the ac
 | A scraper for a site no pre-built scraper covers | `bdata scraper create`, then `run` |
 | To click through a page step by step | `bdata browser open <url>` |
 | Balance and spend | `bdata budget` |
-| Skills or MCP wired into this repo | `npx -y skills add brightdata/skills -y`; for MCP, `bdata add mcp --agent <agent>` with `--project` or `--global` (limits in [references/commands.md](references/commands.md#wire-up-a-repo)) |
+| Skills or MCP wired into this repo | `npx -y skills add brightdata/skills -y`; for MCP, `bdata add mcp --agent <agent>` with `--project` or `--global` (details in [references/commands.md](references/commands.md#wire-up-a-repo)) |
 
-Flags are in `bdata <command> --help`. What the help text leaves out (the key order, pipelines, zones, output) is in [references/commands.md](references/commands.md).
+Flags are in `bdata <command> --help`. What the help text leaves out (pipelines, zones, output) is in [references/commands.md](references/commands.md).
 
 ## Rules
 
-- Pass `--json --pretty` whenever the output gets parsed. For billing use bare `bdata budget --json`; in CLI 0.4.1 `budget balance`, `budget zones` and `budget zone` print text. `-o <path>` writes a file: for structured results the extension (`.json`, `.md`, `.html`, `.csv`) picks the format, while `scrape` keeps the format `-f` chose, so `-o page.html` needs `-f html`.
-- Never print the API key. The CLI owns the file it sits in.
-- There is no schedule command. Recurring runs are set up in the control panel.
+- Pass `--json --pretty` whenever the output gets parsed. For billing use bare `bdata budget --json`. File output with `-o` is covered in [references/commands.md](references/commands.md#output).
+- Never print the API key.
+- There is no schedule command.
