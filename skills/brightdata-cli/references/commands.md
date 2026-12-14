@@ -67,7 +67,7 @@ For a site no pre-built scraper covers. Scraper Studio writes the scraper from a
 
 ## Drive a browser
 
-A stateful session on Bright Data's cloud browser, one command at a time. `open <url>`, then `snapshot` to get element refs, then act on a ref with `click`, `type`, `fill`, `select` and the rest; `close` ends the session. `--session` names the session on every command. `--zone` (default `cli_browser`) and `--country` go on `open`. On `snapshot`, pass `--interactive` or `--compact` to keep only the interactive elements. Every subcommand is in `bdata browser --help`.
+A stateful session on Bright Data's cloud browser, one command at a time. `open <url>`, then `snapshot` to get element refs, then act on a ref with `click`, `type`, `fill`, `select` and the rest; `close` ends the session. `--session` names the session on every command. `--zone` (default `cli_browser`) and `--country` go on `open`. Every subcommand is in `bdata browser --help`.
 
 ```
 bdata browser open https://example.com --session shop

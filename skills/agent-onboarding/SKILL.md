@@ -46,7 +46,7 @@ The browser opens, the user approves once, and the CLI saves the key. On SSH, in
 
 ## No account yet
 
-Login needs an existing account. The agent can register one from the user's email and a one-time code. Ask the user first, then follow [references/register.md](references/register.md).
+The agent can register an account from the user's email and a one-time code. Ask the user first, then follow [references/register.md](references/register.md).
 
 ## CI and containers
 

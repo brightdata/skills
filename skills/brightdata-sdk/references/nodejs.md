@@ -60,7 +60,7 @@ No `format` means raw, and raw resolves to a plain string. `format: 'json'` reso
 
 In TypeScript a bare `scrapeUrl(url)` with no options is typed as `SingleJSONResponse` even though the call returns a string at run time, so pass at least `{ format: 'raw' }` when the inferred type has to be right. `search.google(query)` does not have this problem.
 
-`dataFormat` accepts `'html'`, `'markdown'`, `'md'` and `'screenshot'`. Other options are `country`, `method` and `zone`.
+`dataFormat` accepts `'html'`, `'markdown'` and `'md'`. Other options include `country`, `method`, `timeout` and `concurrency`.
 
 Search takes those plus `numResults` (1 to 100, default 10), `language` (a 2 to 5 character code) and `start` (result offset, default 0).
 
@@ -87,7 +87,7 @@ try {
   console.log(markdown.slice(0, 200));
 
   const serp = await client.search.google('bright data node sdk', { format: 'json' });
-  console.log(serp.status_code, serp.body.slice(0, 200));
+  console.log(serp);
 } finally {
   await client.close();
 }

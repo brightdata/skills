@@ -2,7 +2,7 @@
 
 Which endpoint holds each number, and what its response looks like.
 
-Everything here is a free read. None of these calls starts a job or spends anything. Base host is `https://api.brightdata.com` and every call carries the header `Authorization: Bearer <key>`.
+Base host is `https://api.brightdata.com` and every call carries the header `Authorization: Bearer <key>`.
 
 ## GET /customer/balance
 
@@ -45,7 +45,7 @@ How to read the buckets:
 
 ## POST /costs/export/json and POST /costs/export/csv
 
-Both take the same JSON body. `dimension`, `from` and `to` are all required, and omitting one returns **400**.
+Both take the same JSON body. `dimension`, `from` and `to` are all required.
 
 | Field | Required | Notes |
 |---|---|---|
@@ -53,8 +53,6 @@ Both take the same JSON body. `dimension`, `from` and `to` are all required, and
 | `from` | yes | Inclusive start, `YYYY-MM-DD`, UTC. |
 | `to` | yes | **Exclusive** end, `YYYY-MM-DD`, UTC. |
 | `filters` | no | Optional object in Bright Data's internal charges notation. Most callers send `{}` and scope with `dimension` instead. |
-
-Send an invalid dimension and the 400 error prints the accepted values: `types, products, zones, datasets, web_apis, collectors, dca_jobs, snapshots, ws_api_snaps, domains, dca_jobs_dynamic`.
 
 Which dimension answers which question:
 
@@ -67,12 +65,7 @@ Which dimension answers which question:
 | Web Scraper API by `dataset_id` | `web_apis` |
 | One Web Scraper API snapshot | `ws_api_snaps` |
 | A Scraper Studio collector rollup | `collectors` |
-| One Scraper Studio job | `dca_jobs` |
 | A target website across products | `domains` |
-
-Do not explain one specific job's charge with `collectors`: it is a per-collector rollup and can carry charges no single job accounts for.
-
-**How to tell an empty answer from a wrong question.** When a dimension comes back `{}`, do not report zero yet. Ask again for the same window with `dimension` set to `products`, which is the broad one. If `products` shows spend and the narrow dimension is still empty, the spend is attributed under a different dimension, so change the question rather than reporting no charges. If both come back empty for that window, there was no spend in it.
 
 ### Calling it
 
@@ -83,11 +76,11 @@ curl -s -X POST https://api.brightdata.com/costs/export/json \
   -d '{"from":"2026-08-01","to":"2026-09-01","dimension":"products"}'
 ```
 
-`to` is exclusive, so a whole month is the 1st of that month to the 1st of the next, and the body above asks for all of August 2026. **For month to date, set `from` to the 1st of this month and `to` to the 1st of next month.** Never put today's date in `to`, because that drops today.
+`to` is exclusive, so a whole month is the 1st of that month to the 1st of the next, and the body above asks for all of August 2026. Never put today's date in `to`, because that drops today.
 
 ### The JSON response
 
-Keyed by day, each day mapping a resource key to billed dollars for that day. **A `total` key sits alongside the dates** with the sum for the whole range, so iterating the keys as dates will count everything twice.
+Keyed by day, each day mapping a resource key to billed dollars for that day.
 
 ```json
 {

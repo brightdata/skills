@@ -45,11 +45,9 @@ Parsed Google JSON puts the results in an **`organic` array**. Each entry carrie
 ]}
 ```
 
-**Cite `link`, never `display_link`.** `link` is the real URL. `display_link` is the text Google prints under the title, not an address.
-
 ## Zones - one has to resolve, and a stale config value can block it
 
-The CLI resolves the zone in this order:
+The CLI checks these first, in this order:
 
 1. The `--zone` flag
 2. The `BRIGHTDATA_SERP_ZONE` environment variable
@@ -61,8 +59,7 @@ The CLI does not check that the zone it reads still exists. A leftover `default_
 
 Detect it with `bdata config get default_zone_serp`, then check the name against `bdata zones --json`:
 
-- **The name is in the zone list.** Fine. Make the call.
-- **The key is unset.** Also fine. `config get` prints `is not set` and exits 1 for this healthy case.
+- **The key is unset.** `config get` prints `is not set` and exits 1.
 - **The name is not in the zone list.** Stale. Run `bdata config set default_zone_serp <zone>` with a real zone from `bdata zones --json`, or pass `--zone` on the call, which beats the config.
 
 ## The fast path - REST
@@ -93,7 +90,7 @@ POST https://api.brightdata.com/request
 
 The CLI's `--engine` flag covers google, bing and yandex. DuckDuckGo, Baidu, Yahoo and Naver are REST only, with that engine's own search URL in `url`.
 
-Parsing exists for Google and Bing only. On the CLI, `--engine bing` returns the raw results page unless you add `--json` or `--pretty`, which send `brd_json=1`. Yandex comes back raw.
+Parsing exists for Google and Bing only.
 
 For Bing results in Bing API's shape, call REST with:
 

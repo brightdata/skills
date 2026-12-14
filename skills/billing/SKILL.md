@@ -5,13 +5,13 @@ description: 'Use when the question is about money on a Bright Data account: cur
 
 # Bright Data - Billing
 
-Two questions come up: what has this account already spent, and what will this job cost? The first has an exact answer from the account's own numbers. The second is always an estimate, so say so.
+Two questions come up: what has this account already spent, and what will this job cost? The first has an exact answer from the account's own numbers.
 
 ## Read-only, no exceptions
 
 Read the numbers, report them, stop. Never add or change a payment method, never top up a balance, never set auto-recharge, never change a plan, never buy a dataset, never cancel anything. Those actions belong to the person, not the agent, even when the user asks the agent to do them. Send them to brightdata.com/cp/billing/settings and let them click it themselves.
 
-Never run a real job to find out what the account can do or what something costs. A page fetch, a scraper trigger and a browser session all spend money. Every read below is free and starts nothing.
+Never run a real job to find out what the account can do or what something costs. A page fetch, a scraper trigger and a browser session all spend money.
 
 ## The reads
 
@@ -43,7 +43,7 @@ Before writing any parsing code, read `references/cost-api.md` for the field lis
 
 ## What a job will cost before it runs
 
-No endpoint returns a quote, so never present one as if it came from the API. Build the estimate in three steps and label it an estimate.
+Build the estimate in three steps and label it an estimate.
 
 1. **Find the billing unit for the product.** SERP bills per successful request, and failed requests are not charged, with one exception: enabling custom headers or cookies bills every request. Web Scraper API bills per delivered record, and records that fail because of incorrect inputs still bill. Scraper Studio bills per page load, with file downloads charged separately per GB. Browser API and the proxy networks bill per GB of traffic, and some proxy plans are a charge per IP instead.
 2. **Count the units, not the inputs.** One input is not one record. Five listing URLs that each hold twenty products produce a hundred records. A batch of ten URLs is ten separate billable requests. Pagination pages, detail pages and extra navigations each count as page loads in Scraper Studio.
@@ -68,8 +68,6 @@ For "what did my agent's tool call cost". `search_engine` and `search_engine_bat
 
 ## Red flags
 
-- Treating every key of a cost export as a date, so `total` gets added to the days
 - Adding `back_m0` to `back_d0`, or assuming `bw` is present in every bucket
-- Reporting an empty cost export as proof of no spend, without the `products` cross-check described in `references/cost-api.md`
 - Asking the user which plan or zone they use when `/zone/get_all_zones` and `/pricing_plans` answer it
 - Echoing a raw `/zone?zone=` response, which contains the zone password. `bdata budget zone <name>` prints only a summary without it; use it, or `/zone/cost`, for cost

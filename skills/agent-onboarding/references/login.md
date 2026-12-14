@@ -6,7 +6,7 @@ bdata login
 
 The browser opens on the user's machine, they approve once, and the CLI writes the key by itself.
 
-On SSH, in containers, or on any machine without a browser, use `bdata login --device` instead. It prints a code and a URL to stderr, the user approves from any device, and the command waits and then writes the key. The code expires after about 15 minutes. Bare `bdata login` cannot work there: it waits two minutes for a browser callback, then exits 1 with `Error: Authentication failed: Timed out waiting for callback`, and its printed fallback URL only works on the machine running the command.
+On SSH, in containers, or on any machine without a browser, use `bdata login --device` instead. It prints a code and a URL to stderr, the user approves from any device, and the command waits and then writes the key. Bare `bdata login` cannot work there: it waits two minutes for a browser callback, then exits 1 with `Error: Authentication failed: Timed out waiting for callback`, and its printed fallback URL only works on the machine running the command.
 
 Login waits for the user's approval, so never run it in the foreground. Start it in the background with stderr going to a file:
 

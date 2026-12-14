@@ -112,7 +112,7 @@ const browser = await chromium.connectOverCDP(cdp.url).catch((err) => {
 });
 ```
 
-Everything after that line (`newPage`, `goto`, selectors, `close`) stays as the user wrote it. Top-level `await` needs an ES module: `.mjs`, or `"type": "module"` in `package.json`. For design A, replace `cdp.url` with the variable, fail with a clear message when it is unset, and still mask the password in connect errors.
+For design A, replace `cdp.url` with the variable, fail with a clear message when it is unset, and still mask the password in connect errors.
 
 ## Puppeteer
 

@@ -20,7 +20,7 @@ A SERP page asked for as raw HTML with no URL is still this skill: use the REST 
 | "Top 100", "all the results", a rank report past page one | **Web Scraper API - top 100 Google results** | A dataset job: trigger, poll, download. Not instant. One request for 100 results, against ten SERP requests for the same depth. |
 | "daily", "weekly", "track this keyword" | **SERP or the top-100 job, on a timer the agent writes** | Depth picks the product: top ten is SERP, a full rank report is the top-100 job. |
 
-Parsing exists for Google and Bing only. On the CLI, Google always comes back parsed, `--engine bing` returns the raw page unless you add `--json` or `--pretty`, and Yandex always comes back raw. Details in [references/serp.md](references/serp.md#engines).
+Parsing exists for Google and Bing only. Details in [references/serp.md](references/serp.md#engines).
 
 A single agentic query can also run through the MCP server's `search_engine` tool, which returns parsed organic results for Google and Bing. The `brightdata-mcp` skill covers that surface.
 

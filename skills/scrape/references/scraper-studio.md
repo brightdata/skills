@@ -42,7 +42,7 @@ The `collector_id` is the address, so the user's own backend can call the scrape
 | `POST /dca/trigger?collector=<collector_id>` body `[{"url":"..."}, ...]` | `{"collection_id":"j_...","start_eta":...}`. The batch door, one object per input. |
 | `GET /dca/dataset?id=<collection_id>` | 202 with a status object while running, then 200 with the records. Branch on the 202, not on the status word. |
 
-An unknown collector answers 404 "Collector not found" on the three POSTs. Do not retry or guess an id. The account's scrapers are listed at brightdata.com/cp/scrapers.
+For an unknown collector, do not retry or guess an id. The account's scrapers are listed at brightdata.com/cp/scrapers.
 
 ## Flags worth knowing
 

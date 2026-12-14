@@ -1,6 +1,6 @@
 # Register an account without a browser
 
-`bdata login` needs an existing account. When the user has none, the agent can register one from the user's email address and a one-time code that arrives in their mailbox. Ask first: registering accepts the Bright Data License Agreement and Acceptable Use Policy on behalf of the user, so the user says yes before the first call. The address must be their real mailbox: disposable and aliased addresses are refused with `email_not_accepted`.
+When the user has no account, the agent can register one from the user's email address and a one-time code that arrives in their mailbox. Ask first: registering accepts the Bright Data License Agreement and Acceptable Use Policy on behalf of the user, so the user says yes before the first call. The address must be their real mailbox: disposable and aliased addresses are refused with `email_not_accepted`.
 
 Ask in the same breath whether that address already has a Bright Data account. If it does, registration is the wrong path, because no code is ever sent to an address that already has an account: run `bdata login` instead.
 

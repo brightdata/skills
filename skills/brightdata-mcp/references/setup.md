@@ -47,8 +47,7 @@ Local:
 ```
 
 The field names around the URL belong to the client, not to Bright Data, so
-check the client's own docs for its config shape. Remote also serves SSE at
-`https://mcp.brightdata.com/sse?token=<YOUR_API_KEY>` for clients that need it.
+check the client's own docs for its config shape.
 
 ## Auth
 
@@ -85,9 +84,7 @@ comma separated. `tools` adds single tools on top of `groups`.
 
 Every group keeps the base tools: `search_engine`, `web_fetch` and
 `ask_brightdata_assistant`. A `tools` value with no `groups` does not, so
-`TOOLS="scrape_batch"` alone gives the model exactly one tool. After changing a
-filter, check the client's tool list: an unknown name is not reported as an
-error.
+`TOOLS="scrape_batch"` alone gives the model exactly one tool.
 
 ## Local settings
 

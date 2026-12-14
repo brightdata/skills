@@ -24,7 +24,7 @@ Look an engine up for free with `bdata pipelines search "<engine name>"`, and re
 | `index` | no | your own tracking id for the request |
 | `require_sources` | no | `true` returns an error instead of the record when the answer has no sources |
 | `additional_prompt` | no | a follow-up sent after the first answer |
-| `web_search` | no | `true` (default) allows a live web search, `false` forbids it. Read `web_search_triggered` in the output to know whether one ran |
+| `web_search` | no | `true` (default) allows a live web search, `false` forbids it. |
 
 Gemini decides on its own whether to search the web.
 
@@ -44,8 +44,6 @@ Then poll and download, as in `google-scrapers.md`. From the CLI:
 ```
 bdata pipelines run <dataset_id> collect_by_url --url https://chatgpt.com/ --prompt "<question>"
 ```
-
-Useful ChatGPT output fields: `answer_text`, `model`, `web_search_triggered`, `citations` (title, url and position), `search_sources` and `prompt_sent_at`.
 
 The `@brightdata/sdk` JavaScript client has `client.scrape.chatGPT.search()`. It has no method for Gemini or Google AI Mode, so use REST or the CLI for those.
 

@@ -79,7 +79,7 @@ Retired names, for anyone fixing an old prompt or config: `scrape_as_markdown`
 is now `web_fetch`; `scrape_as_html` is `web_fetch` with
 `format: "html"`; `extract` and `perplexity_ai_insights` are gone with no
 replacement tool. There are no `web_data_*` tools either: the pre-built
-scrapers replaced them. An old config that still names one in `tools=` or
+scrapers replaced them. An old config that still names one in
 `TOOLS` is accepted: it turns on the scraper tools instead, except
 `web_data_chatgpt_ai_insights`, which turns on `chatgpt_ai_insights`.
 

@@ -44,7 +44,7 @@ That body is a real trigger, billed per record. A discovery method's record coun
 
 Every row is the scraper's `collect_by_url` input. Input types are in brackets. The Discovery column lists the scraper's other methods as the suffix after `discover_by_`.
 
-<!-- generated from GET /datasets/v3/scrapers on 2026-09-06 by the maintainers' table tool (not in this repo); do not edit by hand -->
+<!-- generated from GET /datasets/v3/scrapers by the maintainers' table tool (not in this repo); do not edit by hand -->
 
 ### YouTube
 
