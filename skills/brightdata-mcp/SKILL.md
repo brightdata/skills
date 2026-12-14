@@ -19,7 +19,7 @@ Bright Data ships two, and the vendor calls them Remote (the hosted service at
 
 | | Remote | Local |
 |---|---|---|
-| Endpoint | `https://mcp.brightdata.com/mcp` (Streamable HTTP) or `/sse` | `npx @brightdata/mcp` over stdio |
+| Endpoint | `https://mcp.brightdata.com/mcp` (Streamable HTTP) | `npx @brightdata/mcp` over stdio |
 | Auth | `?token=` on the URL for a client you control, or OAuth 2.1 (Bearer header, browser sign-in) when someone else runs the client | `API_TOKEN` env var |
 | Tool config | URL query params `groups=` and `tools=` | env vars `GROUPS` and `TOOLS` |
 | Default tool list | every tool on; `groups=` or `tools=` narrows it | every tool on; `GROUPS` or `TOOLS` narrows it |
@@ -38,11 +38,10 @@ that `bdata login` writes (Linux `~/.config/brightdata-cli/`, macOS
 `%USERPROFILE%\AppData\Roaming\brightdata-cli\`). After login the variable is normally empty and
 the key is only in the file: that is a logged-in machine, not a missing key,
 so read it in code and never print it. To check that it exists, run
-`node scripts/check-auth.mjs` from the `agent-onboarding` skill (it never
-prints the key); never `cat`, `echo` or `jq` the file or the variable. To
+`bdata zones --json` (it never prints the key); never `cat`, `echo` or `jq` the file or the variable. To
 pass it into a config or URL, read it inside the program or command that writes
 the config, and keep it out of anything that prints (the shell-specific reads
-are in that skill's `references/auth.md`). Neither exists: hand off to
+are in the `agent-onboarding` skill's `references/auth.md`). Neither exists: hand off to
 `agent-onboarding`. Never ask the user to paste a key into chat.
 
 ## The routing default

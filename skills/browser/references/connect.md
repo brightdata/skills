@@ -14,30 +14,19 @@ Host and port are fixed for Playwright and Puppeteer, while Selenium is the exce
 
 ## The API key comes first
 
-All three pieces are read with the account API key. Resolve it the way the CLI does:
-
-1. `BRIGHTDATA_API_KEY`, if set.
-2. Else `api_key` in the CLI's `credentials.json`, which `bdata login` writes:
-   - Linux: `~/.config/brightdata-cli/credentials.json`
-   - macOS: `~/Library/Application Support/brightdata-cli/credentials.json`
-   - Windows: `%USERPROFILE%\AppData\Roaming\brightdata-cli\credentials.json` (the CLI joins the home folder with `AppData\Roaming`; that equals `%APPDATA%` unless profile folders are redirected)
-3. Neither exists: the user is not set up. Hand off to the `agent-onboarding` skill (its Log in section: you start the login in the background, the user approves it). Never ask the user to paste a key into chat.
-
-After `bdata login` the environment variable is normally empty and the key is only in the file. That is a logged-in machine, not a missing key. Reading the stored key in code is expected and allowed (`agent-onboarding`, `references/auth.md`, "Reading the key in code"): do it in-process and never print it. To check that a key exists, run `node scripts/check-auth.mjs --for browser` from the `agent-onboarding` skill; never `cat`, `echo` or `jq` the credentials file or the variable.
+All three pieces are read with the account API key: `BRIGHTDATA_API_KEY` if set, else the key `bdata login` stored. Where it is stored and how to read it in code belong to the `agent-onboarding` skill (`references/auth.md`, "Where the key lives" and "Reading the key in code"): read it in-process and never print it. To check that a key exists, run `bdata zones --json`. No key at all: the user is not set up, hand off to `agent-onboarding`. Never ask the user to paste a key into chat.
 
 ## The three pieces, all free reads
 
-Every call sends `Authorization: Bearer <key>` to `https://api.brightdata.com`. None of them costs anything or starts a browser session.
+Every call sends `Authorization: Bearer <key>` to `https://api.brightdata.com`. None of them starts a browser session.
 
 | Piece | Read | Take |
 |---|---|---|
-| `<CUSTOMER_ID>` | `GET /status` | `customer` (shaped `hl_...`) |
-| `<ZONE>` | `GET /zone/get_active_zones` (same as `bdata zones --json`) | `name` of an entry whose `type` is `browser_api`. Match by type, never by name: names differ per account |
+| `<CUSTOMER_ID>` | `GET /status` | `customer` |
+| `<ZONE>` | `GET /zone/get_active_zones` (same as `bdata zones --json`) | `name` of an entry whose `type` is `browser_api` |
 | `<PASSWORD>` | `GET /zone/passwords?zone=<ZONE>` | `passwords[0]`. This is the zone's password, not the API key |
 
-`BRIGHTDATA_BROWSER_ZONE` (the CLI's own zone override), when set, names the zone. Otherwise the script takes the first `browser_api` zone. Tell the user which zone it used and that the variable overrides it; ask only if they named a zone. No `browser_api` zone at all: see SKILL.md, The zone.
-
-Do not use `bdata zones info <zone>` to get the password: it prints it to the terminal.
+`BRIGHTDATA_BROWSER_ZONE` (the CLI's own zone override), when set, names the zone. Otherwise the script takes the first `browser_api` zone. Tell the user which zone it used and that the variable overrides it. No `browser_api` zone at all: see SKILL.md, The zone.
 
 ## The agent finishes the job
 
@@ -51,8 +40,6 @@ Do not hand the user placeholders to fill. Do the reads above yourself, wire the
 | Pick when | CI, servers, containers, or anyone running it who should not hold the account key | Every machine that runs it is already logged in (CLI or `BRIGHTDATA_API_KEY`), e.g. developers' laptops |
 
 The variable name in A is the project's own choice: no Bright Data tool sets or reads it, so the agent that picks it must also fill it. Fill it without the value passing through the screen: pipe it straight into the secrets store (for example `node -e "<build and print endpoint>" | gh secret set NAME`; never run the inner command bare, as in `agent-onboarding` auth.md). A local `.env` is the last resort: it puts the zone password on disk in plaintext, so only with the file git-ignored, readable by the user alone, and the user told so.
-
-A script can support both: use the endpoint variable when it is set, else look up.
 
 ## Playwright (Node), design B
 
@@ -125,7 +112,7 @@ const browser = await chromium.connectOverCDP(cdp.url).catch((err) => {
 });
 ```
 
-Everything after that line (`newPage`, `goto`, selectors, `close`) stays as the user wrote it. `headless` is gone because the remote browser decides that. Top-level `await` needs an ES module: `.mjs`, or `"type": "module"` in `package.json`. For design A, replace `cdp.url` with the variable, fail with a clear message when it is unset, and still mask the password in connect errors.
+For design A, replace `cdp.url` with the variable, fail with a clear message when it is unset, and still mask the password in connect errors.
 
 ## Puppeteer
 
@@ -133,7 +120,7 @@ Everything after that line (`newPage`, `goto`, selectors, `close`) stays as the 
 
 ## Playwright (Python)
 
-`p.chromium.connect_over_cdp(url)` replaces `p.chromium.launch(...)`, with the same three reads done in Python (`urllib.request` with the `Authorization: Bearer` header). Playwright's error repeats the URL, password included, so mask it and drop the original exception:
+`p.chromium.connect_over_cdp(url)` replaces `p.chromium.launch(...)`, with the same three reads done in Python (`urllib.request` with the `Authorization: Bearer` header). A connect error can repeat the URL, password included, so mask it and drop the original exception:
 
 ```python
 try:
@@ -160,4 +147,4 @@ The endpoint is a credential, because the zone password sits in the URL. Never p
 
 ## When the connect fails
 
-Go straight to [errors.md](errors.md). A failure here is almost always one of the three pieces or an account state, and the status code plus the error code together say which. If the agent's own sandbox cannot reach `brd.superproxy.io`, say that plainly instead of reporting the script as working.
+Go straight to [errors.md](errors.md). If the agent's own sandbox cannot reach `brd.superproxy.io`, say that plainly instead of reporting the script as working.
