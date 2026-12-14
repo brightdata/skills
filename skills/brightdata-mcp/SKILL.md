@@ -1,20 +1,18 @@
 ---
 name: brightdata-mcp
-description: Bright Data's MCP server, the tool layer that gives an LLM agent live web access with no shell. Use when wiring Bright Data tools into an AI app or agent framework that picks its tools at run time, when connecting Claude, Cursor, or another MCP client to Bright Data, when choosing which MCP tools or groups to turn on, or when the user says MCP. Covers the Remote server hosted at mcp.brightdata.com and the Local self-hosted @brightdata/mcp package, and which tool each job should route to. Not for the agent doing the job itself from a shell, which is brightdata-cli. Not for fixed repeated code in an app, which is brightdata-sdk. Not for install or auth problems, which is agent-onboarding.
+description: Sets up and configures Bright Data's MCP server, the tool layer that gives an LLM agent live web access through tool calls. Use when connecting an MCP client to Bright Data, when wiring Bright Data tools into an AI app or agent framework that picks its tools at run time, when choosing which MCP tools or groups to turn on, when the connected tool list looks wrong, or when the user says MCP. Covers the Remote server hosted at mcp.brightdata.com and the Local self-hosted @brightdata/mcp package, and which tool each job should route to. When the Bright Data MCP tools are already connected, call them directly. With no MCP connected and a shell at hand, use brightdata-cli. Not for fixed repeated code in an app, which is brightdata-sdk.
 ---
 
 # Bright Data MCP
 
-MCP is the interface for an AI app that decides at run time what to fetch. The
-model reads a list of Bright Data tools and picks one per turn. There is no
-shell to run and no code path to edit between turns, so the tool list you expose
-and the routing rules you write are the entire product surface.
+MCP gives an agent Bright Data tools it calls directly. When the tools are
+already connected, call them. This skill is for connecting the server and
+choosing which tools it exposes.
 
-If a human or a coding agent is going to run the work from a terminal, that is
-`brightdata-cli`. If the same job runs on a schedule from your own code, that is
-`brightdata-sdk`. MCP is for run-time choice.
+With no MCP connected and a shell at hand, use `brightdata-cli`. If the same
+job runs on a schedule from your own code, that is `brightdata-sdk`.
 
-## Two variants that have drifted
+## Two variants
 
 Bright Data ships two, and the vendor calls them Remote (the hosted service at
 `mcp.brightdata.com`) and Local (the self-hosted `@brightdata/mcp` package).
@@ -24,12 +22,12 @@ Bright Data ships two, and the vendor calls them Remote (the hosted service at
 | Endpoint | `https://mcp.brightdata.com/mcp` (Streamable HTTP) or `/sse` | `npx @brightdata/mcp` over stdio |
 | Auth | `?token=` on the URL for a client you control, or OAuth 2.1 (Bearer header, browser sign-in) when someone else runs the client | `API_TOKEN` env var |
 | Tool config | URL query params `groups=` and `tools=` | env vars `GROUPS` and `TOOLS` |
-| Default tool list | every tool on, 31 of them; `groups=` or `tools=` narrows it | every tool on, 32 of them; `GROUPS` or `TOOLS` narrows it |
+| Default tool list | every tool on; `groups=` or `tools=` narrows it | every tool on; `GROUPS` or `TOOLS` narrows it |
 
-The published package is `@brightdata/mcp`. Remote tracks its
-own release line. Do not assume a tool name present in one is present in the
-other, and do not carry a working config across. Confirm against the variant
-actually in use.
+The two release on separate lines and their tool lists differ. The tool list
+the connected client reports is the truth: read it instead of trusting a tool
+name or a count written anywhere, this skill included. Do not carry a working
+config across variants without checking it against the variant in use.
 
 ## The key
 
@@ -51,18 +49,17 @@ are in that skill's `references/auth.md`). Neither exists: hand off to
 
 Records from a site the agent can name go to a pre-built scraper:
 `search_scrapers` to find it, `get_scraper_details` to see its inputs, then
-`run_scraper`. Page content goes to `web_fetch`. Raw unlocked HTML through `scrape_as_html`
-is the last resort, not the opening move. This is the misroute that burns the
-most tokens and returns the worst data, so read the rule before writing prompts
-or tool descriptions.
+`run_scraper`. Page content goes to `web_fetch`, which returns markdown
+unless its `format` parameter asks for `text`, `html` or `ld_json`.
+Companies or people by description go to `business_search`.
 
 ## References
 
 - **references/setup.md** - open when connecting a client for the first time,
-  when the agent sees the wrong number of tools, or when deciding between Remote
-  and Local. Covers both installs, auth, zones, and the `GROUPS` and `TOOLS`
+  when the agent sees the wrong tools, or when deciding between Remote and
+  Local. Covers both installs, auth, and the `GROUPS` and `TOOLS`
   filters.
 - **references/choosing-tools.md** - open before writing the system prompt or
   tool guidance for an agent, or when an agent is scraping raw HTML for data a
-  ready scraper already returns. Covers the full tool inventory and the routing
+  ready scraper already returns. Covers the tool inventory and the routing
   table.
