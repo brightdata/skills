@@ -77,10 +77,6 @@ The entry point. It installs everything, handles the one-time login without ever
 
 Structured data from any site. The skill checks what already exists before spending anything: a bundled top-25 table costs zero calls, and one free call searches the live scraper catalogue. When a ready scraper fits, it runs it. When none fits, Scraper Studio builds one from a plain-language prompt, heals it when the site changes, and runs single URLs synchronously or whole URL lists as one batch.
 
-## Datasets
-
-Not scraping. When the data is already collected and sold as a download, a huge generic corpus, needed once, where a few months old is fine, the agent checks coverage with free reads (plus, for an id the catalogue does not list, one probe that can start a billed job) and hands the purchase to a person in the control panel.
-
 ## Fetch
 
 One or more URLs in, each page out through the Fetch API: markdown for reading, HTML for parsing.
@@ -100,6 +96,10 @@ Balance, charges by product and by zone, and what a job will cost before it runs
 ## The Interface Guides
 
 Three thin skills answer "which door do I use": [`brightdata-cli`](skills/brightdata-cli/SKILL.md) for one-off checks typed at a shell, [`brightdata-mcp`](skills/brightdata-mcp/SKILL.md) for AI apps that pick tools at run time, and [`brightdata-sdk`](skills/brightdata-sdk/SKILL.md) for code the user keeps and schedules.
+
+## Data Handling
+
+The skills send requests (URLs, search queries and scraper inputs) to Bright Data services: `api.brightdata.com`, `mcp.brightdata.com` and, for browser sessions, `brd.superproxy.io`. See the [Bright Data privacy policy](https://brightdata.com/privacy).
 
 ## License
 
