@@ -6,7 +6,7 @@ Answers the question "gate 2 said build it, so what does the agent actually run"
 
 Studio builds a scraper from two things: a target URL and a plain-language description of the fields wanted. No selectors are written by hand. The scraper it produces is a stored template with a `collector_id`, and that id is what every later command takes.
 
-Studio's output is a dataset of fields, not an HTTP response. A user who wants the page itself (HTML, markdown or a screenshot) goes to `fetch`.
+Studio's output is a dataset of fields, not an HTTP response. A user who wants the page itself (HTML or markdown) goes to `fetch`.
 
 ## The four CLI commands
 

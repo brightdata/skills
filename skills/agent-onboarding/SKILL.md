@@ -17,14 +17,12 @@ bdata zones --json
 
 | Output | Meaning | Do |
 |---|---|---|
-| A JSON list of zones | Logged in, the key works | Setup is done. Pick the skill for the job from the table at the end |
+| A JSON list of zones | Logged in, the key is accepted | Setup is done. Pick the skill for the job from the table at the end |
 | `Error: No API key found.` | Not logged in | Log in |
 | `Status: 401` | The key is invalid or expired | See below, then log in |
 | `bdata` is not recognized (Windows) or command not found | The CLI is missing | Install |
 
 On a 401, look at whether `BRIGHTDATA_API_KEY` is set before logging in. The CLI uses that variable ahead of the saved login, so a stale value there fails even on a logged-in machine. Fix or unset it and run the check again.
-
-The list also shows each zone's `type`. `fetch` needs a zone of type `unblocker`, `search` needs `unblocker` or `serp`, `browser` needs `browser_api`. Every other skill runs on the key alone. Zone names differ between accounts, so match by type, never by name. No zone of the needed type: [references/login.md](references/login.md).
 
 ## Install
 
@@ -63,7 +61,7 @@ Set `BRIGHTDATA_API_KEY` from a secrets store, without printing it. [references/
 | The user wants | Skill |
 |---|---|
 | Data from a known site (Amazon, LinkedIn, ...) | `scrape` |
-| One page as markdown, HTML or a screenshot | `fetch` |
+| One page as markdown or HTML | `fetch` |
 | Anything that starts from a search query | `search` |
 | Their own browser code on our cloud browser | `browser` |
 | CLI commands and flags | `brightdata-cli` |

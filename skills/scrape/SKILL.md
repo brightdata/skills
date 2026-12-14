@@ -14,7 +14,7 @@ Run the gates below to pick the product yourself - never ask the user which. Sta
 | **The marketplace check - already collected.** All three at once: a huge generic corpus, needed once, and a few months old is fine. Anything less falls through to gate 1. | Tell the user that Bright Data may already sell this as a ready dataset, and point them to brightdata.com/cp/datasets/browse. A person buys it, never the agent. |
 | **Gate 1 - library.** A ready scraper already returns these fields. Popular platforms resolve from the bundled top-25 table with zero API calls, and an unlisted site goes to the live catalogue. The input is not always a URL: methods also take usernames, hashtags, keywords, locations and more. | **Web Scraper API.** |
 | **Gate 2 - build it.** No ready scraper covers these fields, and any one of these: many pages share one layout, the job will run again, or the data only appears after browser actions (typing, scrolling, waiting, CAPTCHA) and the user has no Playwright, Puppeteer or Selenium setup. | **Scraper Studio.** |
-| **Fall-through.** One-time job, no ready scraper, and the pages share no layout. | Back to `fetch` (Web Unlocker), and the user owns the parser. |
+| **Fall-through.** One-time job, no ready scraper, and the pages share no layout. | Back to `fetch`, and the user owns the parser. |
 
 Many pages means many URLs. One page holding many items is still one page, and with no ready scraper and no recurrence it falls through to fetch.
 
@@ -26,7 +26,7 @@ Many pages means many URLs. One page holding many items is still one page, and w
 
 ## The boundaries
 
-Instagram is a ready scraper like any other: `bdata pipelines search instagram` lists its scrapers and ids. Pages themselves belong to `fetch`: markdown, HTML, a screenshot, "for my RAG", or an explicit hurry word ("now", "quick", "ASAP") on a one-off pull. A single URL is not a hurry word, and a live chat is not a hurry word. Anything starting from a search query belongs to `search`. A user who already drives a browser with Playwright, Puppeteer, Selenium or a computer-use model belongs to the `browser` skill. A user with no such setup stays here, and Studio does the browser work.
+Instagram is a ready scraper like any other: `bdata pipelines search instagram` lists its scrapers and ids. Pages themselves belong to `fetch`: markdown, HTML, "for my RAG", or an explicit hurry word ("now", "quick", "ASAP") on a one-off pull. A single URL is not a hurry word, and a live chat is not a hurry word. Anything starting from a search query belongs to `search`. A user who already drives a browser with Playwright, Puppeteer, Selenium or a computer-use model belongs to the `browser` skill. A user with no such setup stays here, and Studio does the browser work.
 
 ## The two override words
 
@@ -59,7 +59,7 @@ When the records come back, check they describe the entity the user meant before
 
 - **Before the first Web Scraper API call:** [references/web-scraper-api.md](references/web-scraper-api.md) - the top-25 table with each scraper's discovery doors, the Facebook name trap, and the REST calls.
 - **When gate 2 fires and you are about to build a scraper:** [references/scraper-studio.md](references/scraper-studio.md) - the four CLI commands, the create-then-run split, and the approval gate on a heal.
-- **When every gate has said no and the data job has to fetch raw pages itself:** [references/web-unlocker.md](references/web-unlocker.md) - the one-POST request shape, the four refusal codes, and the signal that means go back to gate 2.
+- **When every gate has said no and the data job has to fetch raw pages itself:** the `fetch` skill.
 - **The moment a trigger hands back an id instead of data:** [references/snapshots-and-jobs.md](references/snapshots-and-jobs.md) - which endpoints match which id, and the delivery settings the agent never configures.
 - **When a call is refused for auth, KYC or a missing zone:** the `agent-onboarding` skill.
 
@@ -67,4 +67,4 @@ When the records come back, check they describe the entity the user meant before
 
 - Skipping the library check because there is only one URL
 - Hardcoding a guessed dataset_id instead of using the table or a live search
-- Reaching for Web Unlocker while a ready scraper covers the fields
+- Reaching for `fetch` while a ready scraper covers the fields

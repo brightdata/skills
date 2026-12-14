@@ -48,35 +48,22 @@ bdata pipelines run <dataset_id> <method> "<url>"
 
 ## Zone resolution and the stale SERP zone
 
-`scrape` uses `--zone`, then `BRIGHTDATA_UNLOCKER_ZONE`, then `default_zone_unlocker`.
-
-`search` uses `--zone`, then `BRIGHTDATA_SERP_ZONE`, then `default_zone_serp`, and only when all three are empty falls back to the unlocker zone the way `scrape` finds it. `login` sets `default_zone_unlocker` to `cli_unlocker` when it is unset and never sets `default_zone_serp`, so on a fresh machine `search` runs on the unlocker zone.
-
-What breaks it is a configured zone the account does not have. The CLI never checks these names against the account. Compare the configured names with the account's zones:
+`search` uses `--zone`, then `BRIGHTDATA_SERP_ZONE`, then `default_zone_serp`. The CLI never checks that name against the account. Compare it with the account's zones:
 
 ```
-bdata config get default_zone_unlocker
 bdata config get default_zone_serp
 bdata zones --json
 ```
 
-Read the text, not the exit code: `config get` on an unset key exits 1, and an unset `default_zone_serp` is healthy. A name `zones` does not list is the bug. Point the key at a zone of type `unblocker` from that output:
-
-```
-bdata config set default_zone_serp <unlocker-zone-name>
-```
+Read the text, not the exit code: `config get` on an unset key exits 1. A name `zones` does not list is the bug.
 
 ## Output
 
-Pass `--json --pretty` whenever something parses the output. `budget balance`, `budget zones` and `budget zone` print text even with these flags (only bare `bdata budget --json` returns JSON), and `budget` has no `-o`. `-o <path>` writes a file; for structured results it picks the format from the extension (`.json`, `.md`, `.html` or `.csv`), while `scrape` writes the page in the format `-f` chose, so `-o page.html` without `-f html` saves markdown.
-
-`scrape -f json` returns the response with its metadata (status, headers) and the page body, not parsed fields. For parsed fields, use `pipelines`.
-
-`scrape --async` prints a Web Unlocker response ID. No `bdata` command reads that result, so use `scrape` without `--async`.
+Pass `--json --pretty` whenever something parses the output. `budget balance`, `budget zones` and `budget zone` print text even with these flags (only bare `bdata budget --json` returns JSON), and `budget` has no `-o`. `-o <path>` writes a file; for structured results it picks the format from the extension (`.json`, `.md`, `.html` or `.csv`).
 
 ## Build and fix a scraper
 
-For a site no pre-built scraper covers. Scraper Studio writes the scraper from a plain-language description, runs it, and repairs it when the page changes: `scraper create <url> "<description>"`, `scraper run <collector_id> <url>`, `scraper heal <collector_id> "<what broke>"`, `scraper approve <collector_id>`. `create` takes 5 to 10 minutes. Flags are in `bdata scraper <command> --help`.
+For a site no pre-built scraper covers. Scraper Studio writes the scraper from a plain-language description, runs it, and repairs it when the page changes: `scraper create <url> "<description>"`, `scraper run <collector_id> <url>`, `scraper heal <collector_id> "<what broke>"`, `scraper approve <collector_id>`. Flags are in `bdata scraper <command> --help`.
 
 ## Drive a browser
 

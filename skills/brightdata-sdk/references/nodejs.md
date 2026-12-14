@@ -42,9 +42,9 @@ Credentials belong to `agent-onboarding`. See its `references/auth.md` for paths
 3. the credentials stored by the Bright Data CLI at login
 4. otherwise an `AuthenticationError`
 
-**Option names are camelCase.** The options schema accepts `apiKey`, `webUnlockerZone`, `serpZone`, `logLevel`, `verbose`, `structuredLogging`, `autoCreateZones`, `rateLimit`, `ratePeriod`, `timeout`, `browserUsername`, `browserPassword`, `browserHost` and `browserPort`. The package's own doc comment shows snake_case names such as `api_token` and `log_level`; do not use them, because an unknown key is dropped without a warning.
+**Option names are camelCase.** The options schema accepts `apiKey`, `serpZone`, `logLevel`, `verbose`, `structuredLogging`, `autoCreateZones`, `rateLimit`, `ratePeriod`, `timeout`, `browserUsername`, `browserPassword`, `browserHost` and `browserPort`. The package's own doc comment shows snake_case names such as `api_token` and `log_level`; do not use them, because an unknown key is dropped without a warning.
 
-Other environment variables the client reads: `BRIGHTDATA_WEB_UNLOCKER_ZONE`, `BRIGHTDATA_SERP_ZONE`, `BRIGHTDATA_BROWSERAPI_USERNAME`, `BRIGHTDATA_BROWSERAPI_PASSWORD` and `BRIGHTDATA_VERBOSE`.
+Other environment variables the client reads: `BRIGHTDATA_SERP_ZONE`, `BRIGHTDATA_BROWSERAPI_USERNAME`, `BRIGHTDATA_BROWSERAPI_PASSWORD` and `BRIGHTDATA_VERBOSE`.
 
 ## Core methods
 
@@ -110,5 +110,5 @@ fetch(responseId: string): Promise<unknown[]>
 
 ## Gotchas
 
-- Zones default to `sdk_unlocker` and `sdk_serp`, and `autoCreateZones` defaults to true, so the first `scrapeUrl` or `search` call that uses a zone checks for it and creates it when missing; constructing the client does not. To use the account's own zones instead: `new bdclient({ autoCreateZones: false, webUnlockerZone: '<unlocker zone>', serpZone: '<serp zone>' })`, with the names from `bdata zones --json`.
+- `autoCreateZones` defaults to true, so the first `scrapeUrl` or `search` call that uses a zone checks for it and creates it when missing; constructing the client does not. To turn that off: `new bdclient({ autoCreateZones: false })`.
 - A batch call resolves rather than rejects on partial failure. Entries can be `BRDError`.

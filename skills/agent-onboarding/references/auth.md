@@ -24,9 +24,7 @@ For CI and containers, use the environment variable. Set it from a secrets store
 
 When the agent created the account itself ([register.md](register.md)), the key is `credential.token` in the response of `POST https://brightdata.com/users/auth/agent_registration/claim/complete`. Pass it to the CLI from the program that holds it: as `BRIGHTDATA_API_KEY` in the environment of the commands it runs, or, to keep it for later sessions, by writing `{"api_key": "<token>"}` into the same `credentials.json` (UTF-8 without BOM; create the folder if it is missing, and on macOS and Linux use mode 600, as `bdata login` does). Never put it on a command line: brightdata.com/auth.md forbids `credential.token` in command-line arguments. Never print it or paste it into chat.
 
-This key is not a full account key. It can read the balance and use the zones registration created (`agent_serp`, `agent_unlocker`, `agent_browser_api`). It cannot administer the account, manage payment methods or invoices, or reach the proxy networks.
-
-The CLI does not know these zones. `bdata scrape` takes `--zone`, then `BRIGHTDATA_UNLOCKER_ZONE`, then the `default_zone_unlocker` setting, which is empty until `bdata login` sets it. `bdata browser` takes `--zone`, then `BRIGHTDATA_BROWSER_ZONE`, then `cli_browser`. Point the CLI at the real zones before the first call: `bdata config set default_zone_unlocker agent_unlocker`, and pass `--zone agent_browser_api` to `bdata browser`.
+This key is not a full account key. It can read the balance and use the zones registration created. It cannot administer the account, manage payment methods or invoices, or reach the proxy networks.
 
 Every error from the three registration endpoints is `{"error": "<code>", "error_description": "<next step>"}`:
 
@@ -91,12 +89,12 @@ A valid key returns the zone list. This is the endpoint `bdata zones` calls.
 | 401 on api.brightdata.com | Key invalid or missing | Log in again, or re-set `BRIGHTDATA_API_KEY` |
 | 407 with `client_10040` | KYC required for this proxy product | Send the user to brightdata.com/cp/kyc and do not retry until approved |
 | `kyc_required` on POST /zone | Creating a Residential zone needs KYC | Same KYC page |
-| `business_account_required` on POST /zone | A personal-email account cannot get a Residential zone | A person contacts Bright Data from a corporate email. The error body's `alternatives` lists ISP and Web Unlocker plans to use instead |
+| `business_account_required` on POST /zone | A personal-email account cannot get a Residential zone | A person contacts Bright Data from a corporate email. The error body's `alternatives` lists the plans to use instead |
 
 ## What needs KYC, what does not
 
 - **Residential proxies:** KYC required.
-- **Scraping APIs (Web Scraper API, Scraper Studio, SERP, Web Unlocker, Browser API):** no KYC.
-- **Exceptions:** through Web Unlocker, paths disallowed by the target's robots.txt (`ub_bad_endpoint_robots`), government sites (`policy_20051`) and targets the compliance policy does not permit (`policy_20050`) need KYC. Browser API without KYC only opens pages the target's robots.txt allows (`brob`). Typing passwords through Browser API is blocked by default, and an exception needs KYC plus a request to compliance.
+- **Scraping APIs (Web Scraper API, Scraper Studio, SERP, Browser API):** no KYC.
+- **Exceptions:** Browser API without KYC only opens pages the target's robots.txt allows (`brob`). Typing passwords through Browser API is blocked by default, and an exception needs KYC plus a request to compliance.
 
 Never ask the user about KYC up front. Send the user to the KYC page only when a call is actually refused for that reason.

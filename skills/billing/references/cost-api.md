@@ -31,7 +31,7 @@ Called with only a zone, the response is one object keyed by the account's custo
   "back_m0": {"cost": 0, "range": {"from": "Aug-2026", "to": "Sep-2026"}},
   "back_m1": {"cost": 0, "range": {"from": "Jul-2026", "to": "Aug-2026"}},
   "back_m2": {"cost": 0, "bw": 0, "range": {"from": "Jun-2026", "to": "Jul-2026"},
-              "reqs_serp": 0, "reqs_unblocker": 0},
+              "reqs_serp": 0},
   "back_d0": {"cost": 0, "range": {"from": "26-Aug-2026", "to": "27-Aug-2026"}},
   "back_d1": {"cost": 0, "range": {"from": "25-Aug-2026", "to": "26-Aug-2026"}},
   "back_d2": {"cost": 0, "range": {"from": "24-Aug-2026", "to": "25-Aug-2026"}}
@@ -52,7 +52,7 @@ Both take the same JSON body. `dimension`, `from` and `to` are all required, and
 | `dimension` | yes | One of the values listed below. |
 | `from` | yes | Inclusive start, `YYYY-MM-DD`, UTC. |
 | `to` | yes | **Exclusive** end, `YYYY-MM-DD`, UTC. |
-| `filters` | no | Optional object in Bright Data's internal charges notation. Most callers send `{}` and scope with `dimension` instead. Documented example is `{"props": {"product": {"whitelist": ["dc", "unblocker"]}}}`. |
+| `filters` | no | Optional object in Bright Data's internal charges notation. Most callers send `{}` and scope with `dimension` instead. |
 
 Send an invalid dimension and the 400 error prints the accepted values: `types, products, zones, datasets, web_apis, collectors, dca_jobs, snapshots, ws_api_snaps, domains, dca_jobs_dynamic`.
 
@@ -91,25 +91,25 @@ Keyed by day, each day mapping a resource key to billed dollars for that day. **
 
 ```json
 {
-  "2026-06-11": {"unblocker": 0, "data_api": 0},
-  "2026-06-12": {"unblocker": 0},
-  "total":      {"unblocker": 0, "data_api": 0, "dataset_api": 0}
+  "2026-06-11": {"data_api": 0},
+  "2026-06-12": {"data_api": 0},
+  "total":      {"data_api": 0, "dataset_api": 0}
 }
 ```
 
-Resource keys are internal names that depend on the dimension, for example `unblocker`, `data_api` and `dataset_api` for `products`, and `reqs_serp`, `reqs_unblocker` and `records` for `types`. Days with no spend are absent, and a range with no spend returns `{}`.
+Resource keys are internal names that depend on the dimension, for example `data_api` and `dataset_api` for `products`, and `reqs_serp` and `records` for `types`. Days with no spend are absent, and a range with no spend returns `{}`.
 
-**The `zones` dimension mixes plain zone names with synthetic keys.** Zone-backed spend appears under the real zone name (`cli_unlocker`), and those names can be passed to `/zone/cost`. Most other keys are synthetic per-dataset keys carrying a prefix, such as `v__ds_api_`, `v__cli_ds_api_`, `v__mcp_ds_api_` and `v__dca_ds_api_`, followed by a dataset identifier, plus `v__dca_<collector>` keys that carry a Scraper Studio collector name. The prefix decides the product line: `v__dca_ds_api_*` bills as `dataset_api`, plain `v__dca_<collector>` keys bill as `ide`, which is Scraper Studio, and `v__ds_api_*` and `v__cli_ds_api_*` bill as `data_api`. Match on the prefix when you group these, and never pass a synthetic key to `/zone/cost`, which wants a real zone name.
+**The `zones` dimension mixes plain zone names with synthetic keys.** Zone-backed spend appears under the real zone name, and those names can be passed to `/zone/cost`. Most other keys are synthetic per-dataset keys carrying a prefix, such as `v__ds_api_`, `v__cli_ds_api_`, `v__mcp_ds_api_` and `v__dca_ds_api_`, followed by a dataset identifier, plus `v__dca_<collector>` keys that carry a Scraper Studio collector name. The prefix decides the product line: `v__dca_ds_api_*` bills as `dataset_api`, plain `v__dca_<collector>` keys bill as `ide`, which is Scraper Studio, and `v__ds_api_*` and `v__cli_ds_api_*` bill as `data_api`. Match on the prefix when you group these, and never pass a synthetic key to `/zone/cost`, which wants a real zone name.
 
 ### The CSV response
 
-`Content-Type: text/csv`. The header row is `Day,Id,Value` and each row is one day, one resource, one amount, with `Id` carrying a display name such as `Web Unlocker API` rather than the internal key the JSON uses. Prefer the JSON variant.
+`Content-Type: text/csv`. The header row is `Day,Id,Value` and each row is one day, one resource, one amount, with `Id` carrying a display name rather than the internal key the JSON uses. Prefer the JSON variant.
 
 The export is rate limited to 1,000 requests a minute and 5,000 an hour.
 
 ## Supporting reads
 
-**GET /zone/get_active_zones** takes no parameters and returns an array of `{name, type}`, with types such as `unblocker`, `serp` and `browser_api`. This is how you get the zone names that `/zone/cost` needs. **GET /zone/get_all_zones** returns an array of `{name, type, status}`, where `status` is `active` or `deleted`.
+**GET /zone/get_active_zones** takes no parameters and returns an array of `{name, type}`, with types such as `serp` and `browser_api`. This is how you get the zone names that `/zone/cost` needs. **GET /zone/get_all_zones** returns an array of `{name, type, status}`, where `status` is `active` or `deleted`.
 
 **GET /zone?zone=<name>** returns `created`, `password`, `ips`, `plan` and `perm`. The `plan` object carries `product`, the product behind the zone (such as `dc` for a datacenter proxy zone), and `type`. **The `password` field holds the zone's real credentials in plain text, so never echo this response raw into a chat, a log, or a report.** Pull the one field you need and drop the rest.
 
@@ -117,7 +117,7 @@ The export is rate limited to 1,000 requests a minute and 5,000 an hour.
 
 **GET /datasets/v3/snapshots?dataset_id=<id>** lists one scraper's snapshots (`dataset_id` is required), each carrying `dataset_size`, the number of records delivered. One input URL can produce many records, so this is the count that explains a per-record charge. Pair it with the cost export's `ws_api_snaps` dimension for the dollars.
 
-**GET /customer/bw** and **GET /zone/bw** return bandwidth and request counts rather than money. The response is keyed by customer id, then a wrapper object whose `data` key holds the per-zone objects (aggregates sit under `sums`), then by zone, then by metric, with names such as `bw_sum`, `bw_dn`, `bw_up`, `reqs_unblocker_billable` and `reqs_serp_billable`. They accept both `YYYY-MM-DD` and full ISO timestamps.
+**GET /customer/bw** and **GET /zone/bw** return bandwidth and request counts rather than money. The response is keyed by customer id, then a wrapper object whose `data` key holds the per-zone objects (aggregates sit under `sums`), then by zone, then by metric, with names such as `bw_sum`, `bw_dn`, `bw_up` and `reqs_serp_billable`. They accept both `YYYY-MM-DD` and full ISO timestamps.
 
 **GET /status** returns **200** with `status`, `customer`, `can_make_requests`, `auth_fail_reason` and `ip`. Read `status` for the account state. A `can_make_requests` of `false` with an `auth_fail_reason` such as `zone_not_found` is not proof that the account is blocked.
 

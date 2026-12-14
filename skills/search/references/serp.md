@@ -54,12 +54,10 @@ The CLI resolves the zone in this order:
 1. The `--zone` flag
 2. The `BRIGHTDATA_SERP_ZONE` environment variable
 3. The config key `default_zone_serp`
-4. The `BRIGHTDATA_UNLOCKER_ZONE` environment variable
-5. The config key `default_zone_unlocker`
 
-With none of the five it stops with `No zone specified.` It never discovers or creates a zone on its own. `bdata login` writes only `default_zone_unlocker`, so after a plain login the order falls through to the unlocker zone.
+It never discovers or creates a zone on its own.
 
-The CLI does not check that the zone it reads still exists. A leftover `default_zone_serp` naming a deleted or never-created zone stops the order at step 3, the unlocker fallback never runs, and every `bdata search` fails with a zone not found error.
+The CLI does not check that the zone it reads still exists. A leftover `default_zone_serp` naming a deleted or never-created zone stops the order at step 3, and every `bdata search` fails with a zone not found error.
 
 Detect it with `bdata config get default_zone_serp`, then check the name against `bdata zones --json`:
 
@@ -149,4 +147,4 @@ SERP has no scheduler. Write the schedule into the user's project, as a cron lin
 bdata search "<keyword>" --country us --json -o "rank-$(date +%F).json"
 ```
 
-A fresh CI runner has no CLI config, so give the job `BRIGHTDATA_API_KEY` as a secret and a zone, through `--zone` or `BRIGHTDATA_UNLOCKER_ZONE`. Without a zone the command stops with `No zone specified.` Never put the key in a committed file.
+A fresh CI runner has no CLI config, so give the job `BRIGHTDATA_API_KEY` as a secret and a zone, through `--zone` or `BRIGHTDATA_SERP_ZONE`. Without a zone the command stops with `No zone specified.` Never put the key in a committed file.

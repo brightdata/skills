@@ -11,7 +11,7 @@ Two questions come up: what has this account already spent, and what will this j
 
 Read the numbers, report them, stop. Never add or change a payment method, never top up a balance, never set auto-recharge, never change a plan, never buy a dataset, never cancel anything. Those actions belong to the person, not the agent, even when the user asks the agent to do them. Send them to brightdata.com/cp/billing/settings and let them click it themselves.
 
-Never run a real job to find out what the account can do or what something costs. A Web Unlocker request, a scraper trigger and a browser session all spend money. Every read below is free and starts nothing.
+Never run a real job to find out what the account can do or what something costs. A page fetch, a scraper trigger and a browser session all spend money. Every read below is free and starts nothing.
 
 ## The reads
 
@@ -29,7 +29,7 @@ Never run a real job to find out what the account can do or what something costs
 
 Base host is `https://api.brightdata.com` and auth is the header `Authorization: Bearer <key>`. Where the key lives and how to use it in a REST call without printing it are in the `agent-onboarding` skill's auth reference. Never ask the user to paste a key into the conversation, and never print one: to check that a key exists, run `bdata zones --json`.
 
-`/zone/cost` only sees zone-backed products such as Web Unlocker, SERP, Browser API and the proxy networks. Web Scraper API and Scraper Studio spend is keyed by dataset id and collector rather than by zone name, so it never appears there. Those go to the cost export.
+`/zone/cost` only sees zone-backed products such as SERP, Browser API and the proxy networks. Web Scraper API and Scraper Studio spend is keyed by dataset id and collector rather than by zone name, so it never appears there. Those go to the cost export.
 
 ## Which key can read this
 
@@ -37,7 +37,7 @@ API keys carry one of five permission levels: Admin, Finance, Ops, User and Limi
 
 ## Using the budget commands well
 
-Always pass `--from` and `--to` to `budget zone` and `budget zones`: without them the CLI adds up overlapping month and day buckets. For the pending charge, read `pending_costs` from `GET /customer/balance` directly, because `bdata budget balance` always prints it as $0.00. The `budget` commands ignore `--json` and `--pretty`, so call the endpoint when you need machine-readable output.
+Always pass `--from` and `--to` to `budget zone` and `budget zones`: without them the CLI adds up overlapping month and day buckets. For the pending charge, read `pending_costs` from `GET /customer/balance` directly, because `bdata budget balance` always prints it as $0.00. For machine-readable output, run `bdata budget --json`, which prints the raw balance JSON, `pending_costs` included.
 
 Before writing any parsing code, read `references/cost-api.md` for the field lists and response samples, including how the date parameters behave (`to` is exclusive on these endpoints).
 
@@ -45,13 +45,13 @@ Before writing any parsing code, read `references/cost-api.md` for the field lis
 
 No endpoint returns a quote, so never present one as if it came from the API. Build the estimate in three steps and label it an estimate.
 
-1. **Find the billing unit for the product.** Web Unlocker and SERP bill per successful request, and failed requests are not charged, with one exception: enabling custom headers or cookies bills every request. Web Scraper API bills per delivered record, and records that fail because of incorrect inputs still bill. Scraper Studio bills per page load, with file downloads charged separately per GB. Browser API and the proxy networks bill per GB of traffic, and some proxy plans are a charge per IP instead.
+1. **Find the billing unit for the product.** SERP bills per successful request, and failed requests are not charged, with one exception: enabling custom headers or cookies bills every request. Web Scraper API bills per delivered record, and records that fail because of incorrect inputs still bill. Scraper Studio bills per page load, with file downloads charged separately per GB. Browser API and the proxy networks bill per GB of traffic, and some proxy plans are a charge per IP instead.
 2. **Count the units, not the inputs.** One input is not one record. Five listing URLs that each hold twenty products produce a hundred records. A batch of ten URLs is ten separate billable requests. Pagination pages, detail pages and extra navigations each count as page loads in Scraper Studio.
-3. **Use the account's own rate, not the public price list.** For Web Unlocker and SERP you can compute the real rate: ask `/zone/cost` for a period with `from` and `to`, then divide the `custom` bucket's `cost` by its request count. When the bucket carries both `reqs_unblocker` and `reqs_serp`, divide by their sum, because the cost is one combined figure for the zone. For Web Scraper API the record count is a read (`GET /datasets/v3/snapshots?dataset_id=<id>`, `dataset_size`) and the dollars are in the cost export, per dataset under `web_apis` or per snapshot under `ws_api_snaps`. If the account has no past usage, read its own plan from `GET /pricing_plans` (Admin or Finance key; the plan with `is_current: true`, its `product_prices`, where `req` is per 1,000 requests). Only if that read is refused, open the public list at `brightdata.com/pricing` (for Web Scraper API, `brightdata.com/pricing/web-scraper`) and say it is the list price, not this account's rate. Never quote a price from memory, since prices change. In the reply, name the source you read.
+3. **Use the account's own rate, not the public price list.** For SERP you can compute the real rate: ask `/zone/cost` for a period with `from` and `to`, then divide the `custom` bucket's `cost` by its request count. For Web Scraper API the record count is a read (`GET /datasets/v3/snapshots?dataset_id=<id>`, `dataset_size`) and the dollars are in the cost export, per dataset under `web_apis` or per snapshot under `ws_api_snaps`. If the account has no past usage, read its own plan from `GET /pricing_plans` (Admin or Finance key; the plan with `is_current: true`, its `product_prices`, where `req` is per 1,000 requests). Only if that read is refused, open the public list at `brightdata.com/pricing` (for Web Scraper API, `brightdata.com/pricing/web-scraper`) and say it is the list price, not this account's rate. Never quote a price from memory, since prices change. In the reply, name the source you read.
 
 ## Free credits
 
-New accounts get 5,000 free credits a month from one shared pool. They reset on the first of the month and unused credits are forfeited rather than carried over. Web Unlocker, SERP and Web Scraper API spend one credit per request or record, and Scraper Studio spends one per page load. The Browser API draws on the same pool at 5 credits per MB of traffic, so the full monthly allowance covers close to 1 GB of browser traffic. Accounts on custom pay-as-you-go plans and on pre-commit plans get no monthly free credits.
+New accounts get 5,000 free credits a month from one shared pool. They reset on the first of the month and unused credits are forfeited rather than carried over. SERP and Web Scraper API spend one credit per request or record, and Scraper Studio spends one per page load. The Browser API draws on the same pool at 5 credits per MB of traffic, so the full monthly allowance covers close to 1 GB of browser traffic. Accounts on custom pay-as-you-go plans and on pre-commit plans get no monthly free credits.
 
 The proxy networks are not covered. New accounts instead get a one-time $2 trial credit for the proxy products, valid 7 days, and a further $5 for adding a payment method, valid 30 days.
 

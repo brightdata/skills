@@ -32,7 +32,7 @@ The ask: *"what does Google show in the US for best crm for startups?"* It start
 bdata search "best crm for startups" --country us --pretty
 ```
 
-If it fails with a zone not found error, a stale `default_zone_serp` is in the way: pass `--zone` with an unlocker zone from `bdata zones --json`, and fix the config as [references/serp.md](references/serp.md) describes.
+If it fails with a zone not found error, a stale `default_zone_serp` is in the way: pass `--zone` with a zone from `bdata zones --json`, and fix the config as [references/serp.md](references/serp.md) describes.
 
 Then state the choice:
 

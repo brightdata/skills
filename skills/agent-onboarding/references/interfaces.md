@@ -9,8 +9,6 @@ Four situations, one interface each:
 | An AI app that decides at run time | MCP |
 | Nothing can be installed and Node.js is absent (otherwise `npx -y @brightdata/cli <command>` carries the CLI) | REST directly |
 
-Moving between interfaces can change which zone serves a call: by default search runs on an Unlocker zone in the CLI after `bdata login`, and on a SERP zone in the Local MCP (`mcp_serp`) and the Python SDK (`sdk_serp`).
-
 ## Where the detail lives
 
 - `brightdata-cli` skill owns the command surface and the flags.

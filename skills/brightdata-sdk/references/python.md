@@ -59,7 +59,7 @@ Google and Bing parse into `.data`. Yandex has no parsed format: the result arri
 
 Also present: `client.discover()` for AI web search, `client.crawler.trigger()` and `.download()`, `client.datasets.<name>`, `client.scrape.<platform>` for the per-platform scrapers, and `client.browser.get_connect_url()`.
 
-Zones default to `sdk_unlocker` and `sdk_serp`, and with `auto_create_zones=True` (the default) the client creates them as soon as it opens, before the first request. To use the account's own zones instead: `BrightDataClient(auto_create_zones=False, web_unlocker_zone="<unlocker zone>", serp_zone="<serp zone>")`, with the names from `bdata zones --json`.
+With `auto_create_zones=True` (the default) the client creates its zones as soon as it opens, before the first request. To turn that off: `BrightDataClient(auto_create_zones=False)`.
 
 ## A runnable example
 
@@ -103,6 +103,5 @@ await client.scraper_studio.run(collector, input, timeout=180, poll_interval=10)
 ## Gotchas
 
 - Requests time out after the client's `timeout`, 30 seconds by default. A slow page needs `BrightDataClient(timeout=120)`: set the timeout on the client, because the `timeout=` argument on `scrape_url` does not change the request timeout.
-- `mode="async"` is for batches and background work, not speed: the package README says Web Unlocker async mode typically takes about 2 minutes, and recommends the default sync mode for a single URL.
 - `scrape_url` defaults to `poll_timeout=30`, which is shorter than that. Pass `poll_timeout=180` or more whenever you use `mode="async"`.
 - `.data` is `None` on failure, so guard it.

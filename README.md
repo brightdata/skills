@@ -37,7 +37,7 @@ With the skills installed, an agent can:
 
 - **Scrape any site for structured data** with ready scrapers, or build a new scraper in Scraper Studio when none fits
 - **Find a ready dataset** when the data is already collected, and hand the purchase to a person instead of scraping it
-- **Fetch a blocked page** through Web Unlocker as markdown, HTML, or a screenshot
+- **Fetch a blocked page** through the Fetch API as markdown or HTML
 - **Search Google and other engines** and get structured JSON, including the AI answer engines
 - **Drive a cloud browser** with the user's own Playwright, Puppeteer, or Selenium code
 - **Check balance and costs** before and after every job
@@ -61,7 +61,7 @@ Then start with `agent-onboarding`: it installs the Bright Data CLI (needs Node.
 |-------|-------------|
 | [`agent-onboarding`](skills/agent-onboarding/SKILL.md) | Start here. Installs the CLI and the skills, logs in once, and routes every ask to the right skill |
 | [`scrape`](skills/scrape/SKILL.md) | Structured data from any site: ready scrapers, Scraper Studio, and scripts that look scrapers up in the catalogue |
-| [`fetch`](skills/fetch/SKILL.md) | One URL in, unblocked page out: markdown, HTML, or a screenshot |
+| [`fetch`](skills/fetch/SKILL.md) | One or more URLs in, each page out as markdown or HTML |
 | [`search`](skills/search/SKILL.md) | Anything that starts from a query: SERP API, Google verticals, the top-100 job, answer engines |
 | [`browser`](skills/browser/SKILL.md) | Point Playwright, Puppeteer, or Selenium code at the cloud browser |
 | [`billing`](skills/billing/SKILL.md) | Balance, charges, and what a job will cost |
@@ -83,7 +83,7 @@ Not scraping. When the data is already collected and sold as a download, a huge 
 
 ## Fetch
 
-One URL in, unblocked page out through Web Unlocker: markdown for reading, HTML for parsing, or a screenshot, with `bdata scrape`.
+One or more URLs in, each page out through the Fetch API: markdown for reading, HTML for parsing.
 
 ## Search
 

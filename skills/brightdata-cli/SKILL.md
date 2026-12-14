@@ -18,7 +18,7 @@ description: Runs Bright Data jobs from a terminal with the bdata CLI, the publi
 
 ## Before the first command
 
-Install and login belong to `agent-onboarding`. One free call proves the account works:
+Install and login belong to `agent-onboarding`. One free call proves the key is accepted:
 
 ```
 bdata zones --json
@@ -26,13 +26,11 @@ bdata zones --json
 
 ## When a command says a zone is not found
 
-`scrape` and `search` take zone names from the CLI config and never check them against the account. A zone not found error means the config names a zone this account does not have. The check and the fix are in [references/commands.md](references/commands.md#zone-resolution-and-the-stale-serp-zone).
-
 ## Pick the command
 
 | Want | Start with |
 |---|---|
-| A page as markdown, HTML, screenshot or JSON | `bdata scrape <url>` |
+| A page as markdown or HTML | `bdata pipelines run gd_m6gjtfmeh43we6cqc collect_by_url <url>` |
 | Search results from Google, Bing or Yandex | `bdata search "<query>"` |
 | Records from a site a pre-built scraper covers (Amazon, LinkedIn, TikTok, ...) | `bdata pipelines search "<site>"`, then `info`, then `run` |
 | Results ranked against a stated intent | `bdata discover "<query>"` |
