@@ -1,7 +1,6 @@
 # Setting up Bright Data MCP
 
-Answers the question: how do I connect an MCP client to Bright Data, and how do
-I control which tools the model ends up seeing?
+Answers the question: how do I connect an MCP client to Bright Data?
 
 ## Pick a variant
 
@@ -67,24 +66,6 @@ endpoint, scope and setting from that metadata instead of hardcoding them.
 Local requires `API_TOKEN` in the environment. Without it the server exits
 before opening any connection, so a missing token looks like a dead server, not
 a tool error. Getting a key is `agent-onboarding` territory.
-
-## Which tools the client sees
-
-With no filter, every tool is on. To expose fewer, set a filter: `groups=` and
-`tools=` on the Remote URL, `GROUPS` and `TOOLS` in the Local environment,
-comma separated. `tools` adds single tools on top of `groups`.
-
-| Group | Adds to the base tools |
-|---|---|
-| `scrapers` | the pre-built scraper tools |
-| `advanced_scraping` | the batch search and batch page tools, plus `session_stats` on Remote |
-| `browser` | the `scraping_browser_*` tools |
-| `geo` | `chatgpt_ai_insights` |
-| `social`, `business` | the scraper tools plus the business and dataset tools |
-
-Every group keeps the base tools: `search_engine`, `web_fetch` and
-`ask_brightdata_assistant`. A `tools` value with no `groups` does not, so
-`TOOLS="scrape_batch"` alone gives the model exactly one tool.
 
 ## Local settings
 

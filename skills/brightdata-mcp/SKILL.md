@@ -1,13 +1,13 @@
 ---
 name: brightdata-mcp
-description: Sets up and configures Bright Data's MCP server, the tool layer that gives an LLM agent live web access through tool calls. Use when connecting an MCP client to Bright Data, when wiring Bright Data tools into an AI app or agent framework that picks its tools at run time, when choosing which MCP tools or groups to turn on, when the connected tool list looks wrong, or when the user says MCP. Covers the Remote server hosted at mcp.brightdata.com and the Local self-hosted @brightdata/mcp package, and which tool each job should route to. When the Bright Data MCP tools are already connected, call them directly. With no MCP connected and a shell at hand, use brightdata-cli. Not for fixed repeated code in an app, which is brightdata-sdk.
+description: Sets up and configures Bright Data's MCP server, the tool layer that gives an LLM agent live web access through tool calls. Use when connecting an MCP client to Bright Data, when wiring Bright Data tools into an AI app or agent framework that picks its tools at run time, when choosing which MCP tool fits a job, when the connected tool list looks wrong, or when the user says MCP. Covers the Remote server hosted at mcp.brightdata.com and the Local self-hosted @brightdata/mcp package, and which tool each job should route to. When the Bright Data MCP tools are already connected, call them directly. With no MCP connected and a shell at hand, use brightdata-cli. Not for fixed repeated code in an app, which is brightdata-sdk.
 ---
 
 # Bright Data MCP
 
 MCP gives an agent Bright Data tools it calls directly. When the tools are
 already connected, call them. This skill is for connecting the server and
-choosing which tools it exposes.
+choosing which tool fits a job.
 
 With no MCP connected and a shell at hand, use `brightdata-cli`. If the same
 job runs on a schedule from your own code, that is `brightdata-sdk`.
@@ -21,8 +21,7 @@ Bright Data ships two, and the vendor calls them Remote (the hosted service at
 |---|---|---|
 | Endpoint | `https://mcp.brightdata.com/mcp` (Streamable HTTP) | `npx @brightdata/mcp` over stdio |
 | Auth | `?token=` on the URL for a client you control, or OAuth 2.1 (Bearer header, browser sign-in) when someone else runs the client | `API_TOKEN` env var |
-| Tool config | URL query params `groups=` and `tools=` | env vars `GROUPS` and `TOOLS` |
-| Default tool list | every tool on; `groups=` or `tools=` narrows it | every tool on; `GROUPS` or `TOOLS` narrows it |
+| Tool list | every tool on | every tool on |
 
 The two release on separate lines and their tool lists differ. The tool list
 the connected client reports is the truth: read it instead of trusting a tool
@@ -56,8 +55,7 @@ Companies or people by description go to `business_search`.
 
 - **references/setup.md** - open when connecting a client for the first time,
   when the agent sees the wrong tools, or when deciding between Remote and
-  Local. Covers both installs, auth, and the `GROUPS` and `TOOLS`
-  filters.
+  Local. Covers both installs and auth.
 - **references/choosing-tools.md** - open before writing the system prompt or
   tool guidance for an agent, or when an agent is scraping raw HTML for data a
   ready scraper already returns. Covers the tool inventory and the routing

@@ -49,7 +49,7 @@ script payload. For schema.org data ask for `format: "ld_json"` instead.
 
 ## The tool inventory
 
-With no `groups` or `tools` filter, every tool is on. The list below is
+Every tool is on. The list below is
 what Remote (the hosted service at `mcp.brightdata.com`) and Local (the
 self-hosted `@brightdata/mcp` package) carry; a tool marked with one variant
 exists only there. The client's own tool list is the final word.
@@ -79,9 +79,7 @@ Retired names, for anyone fixing an old prompt or config: `scrape_as_markdown`
 is now `web_fetch`; `scrape_as_html` is `web_fetch` with
 `format: "html"`; `extract` and `perplexity_ai_insights` are gone with no
 replacement tool. There are no `web_data_*` tools either: the pre-built
-scrapers replaced them. An old config that still names one in
-`TOOLS` is accepted: it turns on the scraper tools instead, except
-`web_data_chatgpt_ai_insights`, which turns on `chatgpt_ai_insights`.
+scrapers replaced them.
 
 ## Tools with a prerequisite
 

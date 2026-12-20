@@ -13,5 +13,5 @@ Four situations, one interface each:
 
 - `brightdata-cli` skill owns the command surface and the flags.
 - `brightdata-sdk` skill owns both SDKs, Python and Node.js.
-- `brightdata-mcp` skill owns the server, its groups, and its tools.
+- `brightdata-mcp` skill owns the server and its tools.
 - [auth.md](auth.md) owns the credential order and the REST auth header.
