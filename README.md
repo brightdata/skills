@@ -11,7 +11,7 @@
 <p align="center">
   <a href="https://brightdata.com"><img src="https://img.shields.io/badge/Powered%20by-Bright%20Data-3D7FFC?style=for-the-badge" alt="Powered by Bright Data"></a>
   <a href="#license"><img src="https://img.shields.io/badge/License-MIT-10b981?style=for-the-badge" alt="MIT License"></a>
-  <a href="#the-skills"><img src="https://img.shields.io/badge/Skills-9-9D97F4?style=for-the-badge" alt="9 Skills"></a>
+  <a href="#the-skills"><img src="https://img.shields.io/badge/Skills-10-9D97F4?style=for-the-badge" alt="10 Skills"></a>
 </p>
 
 <p align="center">
@@ -23,6 +23,7 @@
   <a href="#fetch">Fetch</a> •
   <a href="#search">Search</a> •
   <a href="#browser">Browser</a> •
+  <a href="#proxies">Proxies</a> •
   <a href="#billing">Billing</a> •
   <a href="#the-interface-guides">CLI, MCP, SDK</a>
 </p>
@@ -40,6 +41,7 @@ With the skills installed, an agent can:
 - **Fetch a blocked page** through the Fetch API as markdown or HTML
 - **Search Google and other engines** and get structured JSON, including the AI answer engines
 - **Drive a cloud browser** with the user's own Playwright, Puppeteer, or Selenium code
+- **Put proxy IPs under the user's own client**: pick Datacenter, ISP or Residential, wire in the credentials, and read proxy errors
 - **Check balance and costs** before and after every job
 - **Pick the right surface** for the task: CLI for the terminal, MCP for agents that decide at run time, SDK for code the user keeps
 
@@ -64,6 +66,7 @@ Then start with `agent-onboarding`: it installs the Bright Data CLI (needs Node.
 | [`fetch`](skills/fetch/SKILL.md) | One or more URLs in, each page out as markdown or HTML |
 | [`search`](skills/search/SKILL.md) | Anything that starts from a query: SERP API, Google verticals, the top-100 job, answer engines |
 | [`browser`](skills/browser/SKILL.md) | Point Playwright, Puppeteer, or Selenium code at the cloud browser |
+| [`proxies`](skills/proxies/SKILL.md) | Run the user's own HTTP client, scraper or browser on Datacenter, ISP or Residential proxy IPs |
 | [`billing`](skills/billing/SKILL.md) | Balance, charges, and what a job will cost |
 | [`brightdata-cli`](skills/brightdata-cli/SKILL.md) | The bdata command line |
 | [`brightdata-mcp`](skills/brightdata-mcp/SKILL.md) | The MCP server, for agents that decide at run time |
@@ -71,7 +74,7 @@ Then start with `agent-onboarding`: it installs the Bright Data CLI (needs Node.
 
 ## Agent Onboarding
 
-The entry point. It installs everything, handles the one-time login without ever pasting a key into chat, registers an account by email when the user has none, fixes the common Windows and PATH problems, and routes the task to the right skill. The other ten assume it ran once.
+The entry point. It installs everything, handles the one-time login without ever pasting a key into chat, registers an account by email when the user has none, fixes the common Windows and PATH problems, and routes the task to the right skill. The others assume it ran once.
 
 ## Scrape
 
@@ -89,6 +92,10 @@ Anything that starts from a query. SERP API for structured results (web, news, i
 
 For the user's own browser automation code. The skill hands Playwright, Puppeteer, or Selenium the right connect string for the cloud browser, which does the unblocking, and explains the errors that only show up in cloud sessions.
 
+## Proxies
+
+For the user's own HTTP client, scraper or browser on Bright Data IPs. The skill picks the network (Datacenter, ISP or Residential), reads the zone credentials from the account, wires them into requests, httpx, aiohttp, Scrapy, undici, axios, Playwright, Puppeteer or Selenium, and proves the setup with one request to `geo.brdtest.com`. When a request fails, it reads the Bright Data error code and names the one change that fixes it.
+
 ## Billing
 
 Balance, charges by product and by zone, and what a job will cost before it runs. REST first; the reference marks which facts were checked against the live cost APIs.
@@ -99,7 +106,7 @@ Three thin skills answer "which door do I use": [`brightdata-cli`](skills/bright
 
 ## Data Handling
 
-The skills send requests (URLs, search queries and scraper inputs) to Bright Data services: `api.brightdata.com`, `mcp.brightdata.com` and, for browser sessions, `brd.superproxy.io`. See the [Bright Data privacy policy](https://brightdata.com/privacy).
+The skills send requests (URLs, search queries and scraper inputs) to Bright Data services: `api.brightdata.com`, `mcp.brightdata.com` and, for browser sessions and proxy traffic, `brd.superproxy.io`. See the [Bright Data privacy policy](https://brightdata.com/privacy).
 
 ## License
 

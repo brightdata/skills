@@ -64,6 +64,7 @@ Set `BRIGHTDATA_API_KEY` from a secrets store, without printing it. [references/
 | One page as markdown or HTML | `fetch` |
 | Anything that starts from a search query | `search` |
 | Their own browser code on our cloud browser | `browser` |
+| Their own HTTP client, scraper or browser on Bright Data proxy IPs | `proxies` |
 | CLI commands and flags | `brightdata-cli` |
 | Tools for an AI app that picks at run time | `brightdata-mcp` |
 | Code that repeats the same job | `brightdata-sdk` |
