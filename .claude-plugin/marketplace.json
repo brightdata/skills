@@ -12,7 +12,7 @@
     {
       "name": "brightdata-plugin",
       "source": "./",
-      "description": "Live web data for agents through Bright Data. 9 skills: scrape structured records from any site with ready-made scrapers (Amazon, LinkedIn, Instagram and more), fetch a page past bot walls and CAPTCHAs, search Google and Bing, run browser automation on Browser API, set up the Bright Data MCP server, drive the bdata CLI, build with the Python and Node.js SDKs, check billing and cost, and onboard an agent (install, login, auth errors).",
+      "description": "Live web data for agents through Bright Data. 10 skills: scrape structured records from any site with ready-made scrapers (Amazon, LinkedIn, Instagram and more), fetch a page past bot walls and CAPTCHAs, search Google and Bing, run browser automation on Browser API, route the user's own client through Datacenter, ISP or Residential proxies, set up the Bright Data MCP server, drive the bdata CLI, build with the Python and Node.js SDKs, check billing and cost, and onboard an agent (install, login, auth errors).",
       "version": "2.0.0",
       "author": {
         "name": "Bright Data",
@@ -36,6 +36,7 @@
         "structured-data",
         "serp-api",
         "browser-api",
+        "proxies",
         "python-sdk",
         "javascript-sdk",
         "brightdata-sdk",
