@@ -23,7 +23,6 @@ Filters, for web pages only:
 - Web pages are in `organic`: `title`, `link`, `snippet`. Companies and people are in `documents`, each record in `data`.
 - Rows are short and can be out of date. Read the pages with the `fetch` skill.
 - For a current fact, search again with `--published-after`, and read those pages too.
-- The same page can fill many rows. Keep one. If few pages are left, raise `--limit`.
 - For the next 10 results, add `--offset 10`. Companies stop at 100.
 - The results miss the answer: try the `search-engine` skill.
 - `unknown option` means the CLI is old. Run `npm install -g @brightdata/cli@latest`.
