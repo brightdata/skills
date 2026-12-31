@@ -1,73 +1,56 @@
 ---
 name: billing
-description: 'Use when the question is about money on a Bright Data account: current balance, credit left, what was charged, spend or cost history, credits or free tier used, cost per zone, product or dataset, or what a job will cost before it runs. Read-only, and it never buys or changes anything. Not scraping or extraction (use scrape), not how to drive the CLI itself (use brightdata-cli), not a refused or failing call (use agent-onboarding).'
+description: 'Answers questions about money on a Bright Data account: the balance, what was charged, the cost by product, zone, scraper or website, the free credits left, the prices of the account, and what a job will cost before it runs. Use also for "why did we pay so much" and "which website used the most traffic". It only reads. Not to run the job (use scrape, fetch, search or search-engine), not for a login or an API key that fails (use agent-onboarding).'
 ---
 
-# Bright Data - Billing
+# Billing
 
-Two questions come up: what has this account already spent, and what will this job cost? The first has an exact answer from the account's own numbers.
+Only read. Never pay, top up, buy, cancel, or change a plan, a payment method or a limit, also when the user asks for it. The user does that at https://brightdata.com/cp/billing, and for one zone at https://brightdata.com/cp/zones.
 
-## Read-only, no exceptions
+Never run a paid job to find out what it costs.
 
-Read the numbers, report them, stop. Never add or change a payment method, never top up a balance, never set auto-recharge, never change a plan, never buy a dataset, never cancel anything. Those actions belong to the person, not the agent, even when the user asks the agent to do them. Send them to brightdata.com/cp/billing/settings and let them click it themselves.
+## Pick the read
 
-Never run a real job to find out what the account can do or what something costs. A page fetch, a scraper trigger and a browser session all spend money.
+| The question | Read |
+|---|---|
+| How much money is left, or the cost so far for the next invoice | `bdata budget --json` |
+| The cost of all usage, or the cost by product, zone, scraper or website | API: `POST /costs/export/json` |
+| Free credits left | API: `GET /trials/free_tier` |
+| Requests or traffic by website | API: `GET /domains/req` or `GET /domains/bw` |
+| The prices of this account | API: `GET /pricing_plans` |
 
-## The reads
+Before an API call, read [references/cost-api.md](references/cost-api.md).
 
-| The question | Command | Endpoint behind it |
-|---|---|---|
-| How much money is left | `bdata budget balance` | `GET /customer/balance` |
-| What one zone cost | `bdata budget zone <name> --from <date> --to <date>` | `GET /zone?zone=<name>` and `GET /zone/cost?zone=<name>` |
-| What all active zones cost | `bdata budget zones --from <date> --to <date>` | `GET /zone/get_active_zones`, then one `/zone/cost` per zone |
-| What each product, zone, dataset or domain cost | no CLI command, call it directly | `POST /costs/export/json` |
-| What scraping cost | no CLI command, call it directly | `POST /costs/export/json` with `dimension` `web_apis` for Web Scraper API, `collectors` for Scraper Studio |
-| How many free credits are left | no CLI command, call it directly | `GET /trials/free_tier` |
-| Which zones exist, including deleted ones | no CLI command, call it directly | `GET /zone/get_all_zones` |
-| Which website ate the budget | no CLI command, call it directly | `GET /domains/req` and `GET /domains/bw`, dates required |
-| How many records a snapshot delivered | no CLI command, call it directly | `GET /datasets/v3/snapshots?dataset_id=<id>`, read `dataset_size` |
+- The end date is the day after the last day. For all of November: `from` 2026-11-01, `to` 2026-12-01. The days are UTC days.
+- Do not use `bdata budget zones` for the cost of all usage: it leaves out ready scrapers and Scraper Studio.
+- `Your API key lacks the required permissions`: the key must have the Admin or Finance permission. An admin of the account sets it at https://brightdata.com/cp/setting/users. Do not log in again. The user finds the balance at https://brightdata.com/cp/billing, and the free credits at https://brightdata.com/cp/billing/overview.
 
-Base host is `https://api.brightdata.com` and auth is the header `Authorization: Bearer <key>`. Where the key lives and how to use it in a REST call without printing it are in the `agent-onboarding` skill's auth reference. Never ask the user to paste a key into the conversation, and never print one: to check that a key exists, run `bdata zones --json`.
+## What a job will cost
 
-`/zone/cost` only sees zone-backed products such as SERP, Browser API and the proxy networks. Web Scraper API and Scraper Studio spend is keyed by dataset id and collector rather than by zone name, so it never appears there. Those go to the cost export.
+1. Count this for the whole job:
 
-## Which key can read this
+| Product | What is counted |
+|---|---|
+| Fetch API, and the MCP tools `web_fetch` and `scrape_batch` | Each page delivered |
+| Ready scrapers of the `scrape` skill | Each record delivered. Records that fail because of a wrong input count too |
+| Scraper Studio | Each page load, also with an empty result. In the scraper code, each `navigate()`, `request()` and `load_more()` is one page load. A page that was blocked, or failed because of Bright Data, is free. Downloaded files are extra, by GB |
+| Google, Bing and Yandex searches, and the MCP tools `search_engine` and `search_engine_batch` | Each successful request. If the zone has custom headers or cookies: each request |
+| Company and people searches: `bdata search` and the MCP tool `search`, with the category `company` or `people` | Each search, also with an empty result. With the CLI, one search gives at most 100 results, or 10 in the mode `smart`. With the MCP tool: at most 10, or 5 with `view` `full` |
+| Browser API | GB of traffic |
+| Proxies | GB of traffic, IPs, or both. The user sees the plan of the zone at https://brightdata.com/cp/zones |
 
-API keys carry one of five permission levels: Admin, Finance, Ops, User and Limit. Billing data needs Finance or Admin, and Finance is the least-privileged one that works, so prefer it. Only account admins create keys, at brightdata.com/cp/setting/users. A 401 means the key is missing or wrong. A 403 means the key is real but under-privileged for billing, so name the missing access instead of retrying. A 404 means a wrong or expired snapshot id, while a wrong zone name answers 422.
+2. Take the price from `GET /pricing_plans`. If that is refused, does not have the product, or gives 0, take the public price, and say that it is the public price, and that you do not know if this account pays that price:
 
-## Using the budget commands well
+| Product | Public price |
+|---|---|
+| Fetch API and ready scrapers | `Scraper API` in `curl -s https://brightdata.com/pricing.md` |
+| Google, Bing and Yandex searches | `SERP API` in the same file |
+| Scraper Studio and Browser API | The same names in the same file |
+| Company and people searches | `curl -s https://docs.brightdata.com/products/business-search/pricing.md` |
+| Web pages with `bdata search` or the MCP tool `search` | `per 1,000 queries` in `curl -s -H "Accept: text/markdown" https://brightdata.com/products/search-api`. Each 10 results are one query. Count the most that it gives: 10 queries for `bdata search` without `--limit`, 1 for the MCP tool. Do not use the price of the account here |
+| Proxies | Give no number. Send the user to https://brightdata.com/pricing |
 
-Always pass `--from` and `--to` to `budget zone` and `budget zones`: without them the CLI adds up overlapping month and day buckets. For the pending charge, read `pending_costs` from `GET /customer/balance` directly, because `bdata budget balance` always prints it as $0.00. For machine-readable output, run `bdata budget --json`, which prints the raw balance JSON, `pending_costs` included.
+No price found: say that you do not know it. Never give a price from memory.
 
-Before writing any parsing code, read `references/cost-api.md` for the field lists and response samples, including how the date parameters behave (`to` is exclusive on these endpoints).
-
-## What a job will cost before it runs
-
-Build the estimate in three steps and label it an estimate.
-
-1. **Find the billing unit for the product.** SERP bills per successful request, and failed requests are not charged, with one exception: enabling custom headers or cookies bills every request. Web Scraper API bills per delivered record, and records that fail because of incorrect inputs still bill. Scraper Studio bills per page load, with file downloads charged separately per GB. Browser API and the proxy networks bill per GB of traffic, and some proxy plans are a charge per IP instead.
-2. **Count the units, not the inputs.** One input is not one record. Five listing URLs that each hold twenty products produce a hundred records. A batch of ten URLs is ten separate billable requests. Pagination pages, detail pages and extra navigations each count as page loads in Scraper Studio.
-3. **Use the account's own rate, not the public price list.** For SERP you can compute the real rate: ask `/zone/cost` for a period with `from` and `to`, then divide the `custom` bucket's `cost` by its request count. For Web Scraper API the record count is a read (`GET /datasets/v3/snapshots?dataset_id=<id>`, `dataset_size`) and the dollars are in the cost export, per dataset under `web_apis` or per snapshot under `ws_api_snaps`. If the account has no past usage, read its own plan from `GET /pricing_plans` (Admin or Finance key; the plan with `is_current: true`, its `product_prices`, where `req` is per 1,000 requests). Only if that read is refused, open the public list at `brightdata.com/pricing` (for Web Scraper API, `brightdata.com/pricing/web-scraper`) and say it is the list price, not this account's rate. Never quote a price from memory, since prices change. In the reply, name the source you read.
-
-## Free credits
-
-New accounts get 5,000 free credits a month from one shared pool. They reset on the first of the month and unused credits are forfeited rather than carried over. SERP and Web Scraper API spend one credit per request or record, and Scraper Studio spends one per page load. The Browser API draws on the same pool at 5 credits per MB of traffic, so the full monthly allowance covers close to 1 GB of browser traffic. Accounts on custom pay-as-you-go plans and on pre-commit plans get no monthly free credits.
-
-The proxy networks are not covered. New accounts instead get a one-time $2 trial credit for the proxy products, valid 7 days, and a further $5 for adding a payment method, valid 30 days.
-
-**Free credits have their own read.** `GET /trials/free_tier` (Admin or Finance key) returns `is_enabled`, `included_credits`, `used_credits` and `left_credits`. `/customer/balance` does not count them: its `credit` field is dollars, not a credit count. Never read a money balance of zero as proof that the free credits are gone. They are separate pools.
-
-## What an MCP tool call bills as
-
-For "what did my agent's tool call cost". `search_engine` and `search_engine_batch` bill as one SERP API request per query, `web_fetch` and `scrape_batch` as one Fetch API request per URL, `run_scraper` as Web Scraper API records delivered, and `scraping_browser_*` as Browser API traffic.
-
-## Read next
-
-- **Before calling any of these endpoints:** [references/cost-api.md](references/cost-api.md) - exact paths, parameters, response shapes and the cost dimensions.
-- **When a read is refused:** the `agent-onboarding` skill. A missing or invalid key gives 401 with a short plain-text body on these endpoints, and `No API key found` from the CLI. Both mean log in.
-
-## Red flags
-
-- Adding `back_m0` to `back_d0`, or assuming `bw` is present in every bucket
-- Asking the user which plan or zone they use when `/zone/get_all_zones` and `/pricing_plans` answer it
-- Echoing a raw `/zone?zone=` response, which contains the zone password. `bdata budget zone <name>` prints only a summary without it; use it, or `/zone/cost`, for cost
+3. Say that the result is an estimate, and where the price is from.
+4. Free credits are used first, for the products on https://docs.brightdata.com/general/account/billing-and-pricing/free-tier.md. For web searches, the number of free queries is on https://brightdata.com/products/search-api. Do not add it to the free credits. When the credits are used up, jobs do not stop: they use the balance. With no money left, the account is suspended. If `regular.enabled` is `true` in `GET /billing/autorecharge`, a charge of the payment method starts when the balance drops below `regular.threshold`. Tell the user if the job needs more than the free credits left. The rest fits when it costs less than `balance` minus `pending_costs`. When it costs more than that and less than `balance`, say that you are not sure: the docs do not say if `pending_costs` is already taken off `balance`.
