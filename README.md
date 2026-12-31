@@ -98,7 +98,7 @@ For the user's own HTTP client, scraper or browser on Bright Data IPs. The skill
 
 ## Billing
 
-Balance, charges by product and by zone, and what a job will cost before it runs. REST first; the reference marks which facts were checked against the live cost APIs.
+Balance, charges by product, zone, scraper or website, free credits, and what a job will cost before it runs. It only reads: it never pays or changes a plan.
 
 ## The Interface Guides
 
